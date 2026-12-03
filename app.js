@@ -190,9 +190,17 @@ $("#taskForm").addEventListener("submit",event=>{
       : "Your task update has been saved."
   );
 });
-function fillTaskOptions(selector,includeSubmitted=false){
-  const options=state.tasks.filter(task=>includeSubmitted?task.status!=="Completed":!["Completed","Submitted"].includes(task.status));
-  $(selector).innerHTML=options.map(task=>`<option value="${task.id}">${esc(task.title)} · ${esc(activityById(task.activityId)?.title)}</option>`).join("")||'<option value="">No eligible tasks</option>';
+function fillTaskOptions(selector,includeSubmitted=false,includeAll=false){
+  const options=state.tasks.filter(task=>
+    includeAll ||
+    (includeSubmitted
+      ? task.status!=="Completed"
+      : !["Completed","Submitted"].includes(task.status))
+  );
+
+  $(selector).innerHTML=options.map(task=>
+    `<option value="${task.id}">${esc(task.title)} · ${esc(activityById(task.activityId)?.title)} · ${esc(task.status)}</option>`
+  ).join("")||'<option value="">No eligible tasks</option>';
 }
 function openIssue(){
   fillTaskOptions("#issueTask", false, true);
