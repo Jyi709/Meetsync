@@ -118,12 +118,77 @@ function openTask(id){
   $("#taskChecklist").innerHTML=task.checklist.map((item,index)=>`<label class="check-item"><input type="checkbox" data-check="${index}" ${item[1]?"checked":""}><span>${esc(item[0])}</span></label>`).join("");
   $("#taskDialog").showModal();
 }
+
 $("#taskForm").addEventListener("submit",event=>{
-  event.preventDefault();const task=state.tasks.find(item=>item.id===activeTaskId);if(!task)return;
-  const previous=task.status;task.status=$("#taskStatus").value;
-  document.querySelectorAll("#taskChecklist [data-check]").forEach(input=>task.checklist[Number(input.dataset.check)][1]=input.checked);
-  if(previous!==task.status)addNotice("Task status updated",`${task.title} is now ${task.status}.`);
-  persist();$("#taskDialog").close();render();toast("Your task update has been saved.");
+  event.preventDefault();
+
+  const task=state.tasks.find(item=>item.id===activeTaskId);
+  if(!task)return;
+
+  const previous=task.status;
+  const selectedStatus=$("#taskStatus").value;
+
+  // Save checklist progress
+  document.querySelectorAll("#taskChecklist [data-check]").forEach(input=>{
+    task.checklist[Number(input.dataset.check)][1]=input.checked;
+  });
+
+  if(selectedStatus==="Submitted"){
+
+    // Create a submission record
+    const alreadySubmitted=state.submissions.some(
+      item=>item.taskId===task.id
+    );
+
+    if(!alreadySubmitted){
+      const completedItems=task.checklist
+        .filter(item=>item[1])
+        .map(item=>item[0]);
+
+      const note=completedItems.length
+        ? "Completed: "+completedItems.join("; ")
+        : task.note;
+
+      state.submissions.unshift({
+        id:"S"+Date.now(),
+        taskId:task.id,
+        taskTitle:task.title,
+        note:note,
+        evidenceName:"",
+        submittedAt:new Date().toISOString(),
+        status:"Submitted"
+      });
+    }
+
+    // Submission means the task is completed
+    task.status="Completed";
+
+    addNotice(
+      "Task completed and submitted",
+      `${task.title} has been completed and sent to the activity creator.`
+    );
+
+  }else{
+
+    task.status=selectedStatus;
+
+    if(previous!==task.status){
+      addNotice(
+        "Task status updated",
+        `${task.title} is now ${task.status}.`
+      );
+    }
+  }
+
+  persist();
+  $("#taskDialog").close();
+  render();
+
+  toast(
+    selectedStatus==="Submitted"
+      ? "Your work has been submitted."
+      : "Your task update has been saved."
+  );
 });
 function fillTaskOptions(selector,includeSubmitted=false){
   const options=state.tasks.filter(task=>includeSubmitted?task.status!=="Completed":!["Completed","Submitted"].includes(task.status));
