@@ -235,5 +235,17 @@ $("#clearActivityFilter").addEventListener("click",()=>{selectedTaskActivity="Al
 $("#reportButton").addEventListener("click",openIssue);$("#sidebarReport").addEventListener("click",openIssue);
 $("#topNotifications").addEventListener("click",()=>goTo("notifications"));
 $("#markReadButton").addEventListener("click",()=>{state.notifications.forEach(item=>item.read=true);persist();renderNotifications();renderNavCounts();toast("Notifications marked as read.");});
+$("#finishTestButton").addEventListener("click",()=>{
+  const confirmed=window.confirm(
+    "Finish this test? All changes made during this session will be cleared."
+  );
+
+  if(!confirmed)return;
+
+  localStorage.removeItem(STORAGE_KEY);
+
+  window.location.hash="dashboard";
+  window.location.reload();
+});
 document.querySelectorAll("[data-close]").forEach(button=>button.addEventListener("click",()=>$("#"+button.dataset.close).close()));
 render();
