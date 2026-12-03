@@ -1,9 +1,25 @@
-MeetSync — Co-organiser Workspace
+# MeetSync — Co-organiser Workspace
 
-Scope: Co-organiser interface only. The Creator appears only as the activity planner/task assigner. There is no Creator dashboard, role switcher, or planning editor.
+## Project files
+- `index.html`: page structure and accessible form controls.
+- `styles.css`: visual design, layout, and responsive rules.
+- `app.js`: sample data, local storage, rendering, and interaction handlers.
 
-Run: keep index.html, styles.css and app.js in one folder, then open index.html in a modern browser. No backend or build step is required.
+## Code organisation
+The JavaScript is formatted with consistent indentation and line breaks. Functions are separated by responsibility: data loading/saving, formatting helpers, dashboard rendering, task interactions, submissions, issue reports, notifications, and event listeners.
 
-Features: dashboard; task search and status/priority filters; task details and checklist; Assigned/In progress/Blocked/Submitted/Completed states; submission notes and optional evidence preview; issue reporting; notifications; LocalStorage persistence.
+## Run locally
+Keep the three files in the same folder and open `index.html` in a modern browser. No build step or backend is required.
 
-Limitations: all records are stored locally in the browser. Submissions and reports are simulated and are not sent to a real Creator/server. Evidence files are limited to 1.2 MB. Front-end restrictions are interaction-level role boundaries, not server-side security. Reset by running localStorage.removeItem("meetsync_coorganiser_v2") in browser developer tools.
+## Publish with GitHub Pages
+Upload `index.html`, `styles.css`, and `app.js` to the repository root. In Settings → Pages, select Deploy from a branch, `main`, and `/(root)`. Commit changes after each update; GitHub Pages will redeploy the site.
+
+## Data and limitations
+The prototype stores data in the current browser using LocalStorage. Different visitors have separate local data. Submissions and issue reports are simulated locally and are not transmitted to a real creator or server. The front-end permission boundary is a prototype interaction constraint, not server-side security.
+
+## Reset demo data
+In the browser developer console, run:
+```js
+localStorage.removeItem("meetsync_coorganiser_v2");
+location.reload();
+```
