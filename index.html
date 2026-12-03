@@ -1,599 +1,183 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
- <head>
-  <meta charset="utf-8"/>
-  <meta content="width=device-width,initial-scale=1" name="viewport"/>
-  <meta content="#f5f6f2" name="theme-color"/>
-  <title>
-   MeetSync &mdash; Co-organiser workspace
-  </title>
-  <link href="https://fonts.googleapis.com" rel="preconnect"/>
-  <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Manrope:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
-  <link href="styles.css" rel="stylesheet"/>
- </head>
- <body>
-  <div class="app-shell">
-   <aside class="sidebar">
-    <a class="brand" href="#overview">
-     <span class="brand-mark">
-      M
-     </span>
-     <span>
-      MeetSync
-      <span class="brand-dot">
-       .
-      </span>
-     </span>
-    </a>
-    <div class="workspace-label">
-     CO-ORGANISER WORKSPACE
-    </div>
-    <nav aria-label="Main navigation">
-     <a class="nav-item active" href="#overview">
-      <span class="nav-icon">
-       ◫
-      </span>
-      Dashboard
-     </a>
-     <a class="nav-item" href="#tasks">
-      <span class="nav-icon">
-       ☷
-      </span>
-      My tasks
-      <span class="nav-count" id="navCount">
-       0
-      </span>
-     </a>
-     <a class="nav-item" href="#submissions">
-      <span class="nav-icon">
-       &mapstoup;
-      </span>
-      Submissions
-     </a>
-     <a class="nav-item" href="#issues">
-      <span class="nav-icon">
-       ⚑
-      </span>
-      Issue reports
-      <span class="nav-count" id="issueCount">
-       0
-      </span>
-     </a>
-     <a class="nav-item" href="#notifications">
-      <span class="nav-icon">
-       ♧
-      </span>
-      Notifications
-      <span class="nav-count" id="notificationCount">
-       0
-      </span>
-     </a>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f5ef">
+  <title>MeetSync — Co-organiser workspace</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <a class="brand" href="#dashboard"><span class="brand-mark">M</span><span>MeetSync<span class="brand-dot">.</span></span></a>
+    <p class="sidebar-label">CO-ORGANISER SPACE</p>
+    <nav class="navigation" aria-label="Main navigation">
+      <a class="nav-link active" href="#dashboard" data-page="dashboard"><span>⌂</span> Dashboard</a>
+      <a class="nav-link" href="#activities" data-page="activities"><span>▦</span> My activities <b id="activityNavCount">3</b></a>
+      <a class="nav-link" href="#tasks" data-page="tasks"><span>☷</span> My tasks <b id="taskNavCount">0</b></a>
+      <a class="nav-link" href="#submissions" data-page="submissions"><span>↥</span> Submissions</a>
+      <a class="nav-link" href="#issues" data-page="issues"><span>⚑</span> Issue reports</a>
+      <a class="nav-link" href="#notifications" data-page="notifications"><span>♧</span> Notifications <b id="notificationNavCount">0</b></a>
     </nav>
     <div class="sidebar-bottom">
-     <div class="help-card">
-      <div class="help-icon">
-       ?
+      <div class="support-card">
+        <span class="support-symbol">?</span>
+        <strong>Need a hand?</strong>
+        <p>Something getting in the way? Let your activity creator know.</p>
+        <button class="link-button" id="sidebarReport">Report an issue ↗</button>
       </div>
-      <strong>
-       Need a hand?
-      </strong>
-      <p>
-       Send a question or report an issue to your activity creator.
-      </p>
-      <button class="text-button" id="helpButton">
-       Contact creator
-       <span>
-        &nearrow;
-       </span>
-      </button>
-     </div>
-     <div class="profile">
-      <div class="avatar avatar-lilac">
-       JL
+      <div class="user-profile">
+        <div class="avatar avatar-lilac">JL</div>
+        <div><strong>Jamie Lee</strong><small>Co-organiser</small></div>
+        <span class="profile-menu">···</span>
       </div>
-      <div>
-       <strong>
-        Yi Jin
-       </strong>
-       <small>
-        Co-organiser
-       </small>
-      </div>
-      <span class="more">
-       &middot;&middot;&middot;
-      </span>
-     </div>
     </div>
-   </aside>
-   <main class="main-content">
+  </aside>
+
+  <main class="main">
     <header class="topbar">
-     <div class="breadcrumb">
-      My workspace
-      <span>
-       /
-      </span>
-      <strong>
-       Co-organiser
-      </strong>
-     </div>
-     <div class="top-actions">
-      <button aria-label="View notifications" class="icon-button" id="topNotification">
-       ♧
-       <i>
-       </i>
-      </button>
-      <div class="avatar avatar-lilac small-avatar">
-       JL
+      <div class="crumb">My workspace <span>/</span> <strong id="crumbPage">Dashboard</strong></div>
+      <div class="topbar-right">
+        <span class="today-label" id="todayLabel">YOUR CAMPUS WORKSPACE</span>
+        <button class="notification-button" id="topNotifications" aria-label="Open notifications">♧<i></i></button>
+        <div class="avatar avatar-lilac avatar-small">JL</div>
       </div>
-     </div>
     </header>
-    <section class="welcome-row" id="overview">
-     <div>
-      <div class="eyebrow">
-       <span class="live-dot">
-       </span>
-       YOUR EXECUTION WORKSPACE
-      </div>
-      <h1>
-       Good afternoon, Yin
-       <span class="title-leaf">
-        ✳
-       </span>
-      </h1>
-      <p class="welcome-copy">
-       Your plans are ready. Here's what needs your attention.
-      </p>
-     </div>
-     <div class="creator-pill">
-      <div class="avatar avatar-peach">
-       MC
-      </div>
-      <div>
-       <small>
-        Activity creator
-       </small>
-       <strong>
-        Morgan Chen
-       </strong>
-      </div>
-      <span class="read-only-tag">
-       PLANNER
-      </span>
-     </div>
-    </section>
-    <section class="event-card">
-     <div class="event-main">
-      <div class="event-icon">
-       ✳
-      </div>
-      <div>
-       <div class="section-kicker">
-        ACTIVITY PLAN &middot; READ ONLY
-       </div>
-       <h2>
-        Autumn dinner &amp; games
-       </h2>
-       <p>
-        Your assigned responsibilities are based on the creator's confirmed activity plan.
-       </p>
-      </div>
-     </div>
-     <div class="event-meta">
-      <div>
-       <span class="meta-icon">
-        ▦
-       </span>
-       <div>
-        <small>
-         DATE &amp; TIME
-        </small>
-        <strong>
-         Friday, 12 December &middot; 6:30 PM
-        </strong>
-       </div>
-      </div>
-      <div>
-       <span class="meta-icon">
-        &target;
-       </span>
-       <div>
-        <small>
-         LOCATION
-        </small>
-        <strong>
-         Common Room, Building C
-        </strong>
-       </div>
-      </div>
-      <div>
-       <span class="meta-icon">
-        ♧
-       </span>
-       <div>
-        <small>
-         YOUR ROLE
-        </small>
-        <strong>
-         Co-organiser &middot; Execution
-        </strong>
-       </div>
-      </div>
-     </div>
-     <div class="plan-note">
-      🔒 Activity details are provided by the creator. You can view the plan and carry out assigned tasks, but cannot edit planning settings.
-     </div>
-    </section>
-    <section class="stats-grid">
-     <div class="stat-card">
-      <span class="stat-label">
-       ASSIGNED TASKS
-      </span>
-      <div class="stat-value" id="totalStat">
-       0
-       <span>
-        in total
-       </span>
-      </div>
-      <div class="stat-track">
-       <span id="progressBar">
-       </span>
-      </div>
-      <small id="progressText">
-       0 of 0 completed
-      </small>
-     </div>
-     <div class="stat-card">
-      <span class="stat-label">
-       IN PROGRESS
-      </span>
-      <div class="stat-value" id="inProgressStat">
-       0
-      </div>
-      <div class="due-date">
-       Tasks you are currently working on
-      </div>
-     </div>
-     <div class="stat-card">
-      <span class="stat-label">
-       NEEDS ATTENTION
-      </span>
-      <div class="stat-value due-value" id="attentionStat">
-       0
-      </div>
-      <div class="due-date">
-       Blocked tasks or upcoming deadlines
-      </div>
-     </div>
-    </section>
-    <section class="dashboard-lower">
-     <div class="panel">
-      <div class="section-heading">
-       <div>
-        <div class="section-kicker">
-         EXECUTION OVERVIEW
+
+    <section class="page-section active-page" id="dashboardPage">
+      <div class="welcome">
+        <div>
+          <p class="eyebrow"><span class="eyebrow-dot"></span> YOUR EXECUTION WORKSPACE</p>
+          <h1>Good afternoon, Jamie<span class="heading-spark">✳</span></h1>
+          <p class="welcome-subtitle">A little progress goes a long way. Here's what's on your plate.</p>
         </div>
-        <h2>
-         Task status
-        </h2>
-       </div>
-       <span class="panel-caption">
-        All assigned tasks
-       </span>
-      </div>
-      <div class="status-chart" id="statusChart">
-      </div>
-      <div class="chart-legend" id="chartLegend">
-      </div>
-     </div>
-     <div class="panel">
-      <div class="section-heading">
-       <div>
-        <div class="section-kicker">
-         WHAT'S NEXT
+        <div class="creator-mini">
+          <div class="avatar avatar-peach">MC</div>
+          <div><small>Activity creator</small><strong>Morgan Chen</strong></div>
+          <span class="read-only">PLANNER</span>
         </div>
-        <h2>
-         Upcoming deadlines
-        </h2>
-       </div>
-       <a class="small-link" href="#tasks">
-        View all
-       </a>
       </div>
-      <div class="deadline-list" id="deadlineList">
-      </div>
-     </div>
-    </section>
-    <section class="tasks-section" id="tasks">
-     <div class="section-heading">
-      <div>
-       <div class="section-kicker">
-        YOUR RESPONSIBILITIES
-       </div>
-       <h2>
-        My tasks
-        <span class="task-total" id="taskTotal">
-         0
-        </span>
-       </h2>
-      </div>
-      <div class="task-controls">
-       <input aria-label="Search tasks" class="search-input" id="taskSearch" placeholder="Search tasks&hellip;" type="search"/>
-       <select class="filter-select" id="statusFilter">
-        <option>
-         All
-        </option>
-        <option>
-         Assigned
-        </option>
-        <option>
-         In progress
-        </option>
-        <option>
-         Blocked
-        </option>
-       </select>
-       <select class="filter-select" id="priorityFilter">
-        <option>
-         All
-        </option>
-        <option>
-         High
-        </option>
-        <option>
-         Medium
-        </option>
-        <option>
-         Low
-        </option>
-       </select>
-      </div>
-     </div>
-     <div class="task-list" id="taskList">
-     </div>
-     <div class="empty-state" hidden="" id="taskEmpty">
-      No tasks match your filters.
-     </div>
-    </section>
-    <section class="content-section" id="submissions">
-     <div class="section-heading">
-      <div>
-       <div class="section-kicker">
-        WORK YOU HAVE SENT
-       </div>
-       <h2>
-        Submissions
-        <span class="task-total" id="submissionTotal">
-         0
-        </span>
-       </h2>
-      </div>
-      <button class="primary-button" id="newSubmission">
-       Submit completed work &nearrow;
-      </button>
-     </div>
-     <div class="panel">
-      <div class="record-list" id="submissionList">
-      </div>
-     </div>
-    </section>
-    <section class="content-section" id="issues">
-     <div class="updates-section">
-      <div class="updates-title">
-       <div>
-        <div class="section-kicker">
-         EXECUTION SUPPORT
+
+      <div class="feature-activity">
+        <div class="feature-photo photo-dinner">
+          <span class="photo-tag">NEXT UP</span>
+          <span class="photo-caption">Good food, good company.</span>
         </div>
-        <h2>
-         Something blocking your task?
-        </h2>
-        <p>
-         Report an issue to Morgan. The activity plan remains under the creator's control.
-        </p>
-       </div>
-       <button class="primary-button" id="reportButton">
-        Report an issue
-        <span>
-         &nearrow;
-        </span>
-       </button>
+        <div class="feature-content">
+          <div class="feature-topline"><span class="section-label">YOUR FEATURED ACTIVITY</span><span class="confirmed-pill"><i></i> Confirmed plan</span></div>
+          <h2 id="featuredTitle">Autumn dinner &amp; games</h2>
+          <p class="feature-description" id="featuredDescription">An easy-going evening to catch up, share a meal and play a few games.</p>
+          <div class="feature-facts">
+            <div><span class="fact-icon">▦</span><span><small>DATE &amp; TIME</small><strong id="featuredDate">12 December · 6:30 PM</strong></span></div>
+            <div><span class="fact-icon">⌖</span><span><small>LOCATION</small><strong id="featuredLocation">Common Room, Building C</strong></span></div>
+          </div>
+          <div class="feature-footer">
+            <div class="creator-inline"><div class="avatar avatar-peach avatar-tiny">MC</div><span>Planned by <strong>Morgan Chen</strong></span></div>
+            <button class="button button-dark" id="viewFeatured">View activity <span>↗</span></button>
+          </div>
+        </div>
       </div>
-      <div class="record-list" id="issueList">
+
+      <div class="stats-row">
+        <article class="stat-card stat-primary"><span class="stat-heading">MY ASSIGNED TASKS</span><div class="stat-number" id="totalStat">0</div><div class="stat-foot"><span id="progressText">0 completed</span><div class="mini-progress"><i id="progressBar"></i></div></div></article>
+        <article class="stat-card"><span class="stat-heading">IN PROGRESS</span><div class="stat-number" id="inProgressStat">0</div><p class="stat-note">Things you're working on</p></article>
+        <article class="stat-card"><span class="stat-heading">NEEDS ATTENTION</span><div class="stat-number attention-number" id="attentionStat">0</div><p class="stat-note">Blocked or due soon</p></article>
       </div>
-     </div>
+
+      <div class="dashboard-grid">
+        <section class="content-panel status-panel">
+          <div class="panel-heading"><div><span class="section-label">A QUICK CHECK-IN</span><h3>Task progress</h3></div><a href="#tasks" data-goto="tasks">See all tasks ↗</a></div>
+          <div id="statusChart" class="status-bars"></div>
+          <div id="chartLegend" class="chart-legend"></div>
+        </section>
+        <section class="content-panel deadlines-panel">
+          <div class="panel-heading"><div><span class="section-label">COMING UP</span><h3>Next deadlines</h3></div><a href="#tasks" data-goto="tasks">All tasks ↗</a></div>
+          <div id="deadlineList" class="deadline-list"></div>
+        </section>
+      </div>
+      <section class="activity-strip">
+        <div class="strip-heading"><div><span class="section-label">ON YOUR CALENDAR</span><h3>Activities assigned to you</h3></div><a href="#activities" data-goto="activities">View all activities ↗</a></div>
+        <div class="mini-activity-grid" id="dashboardActivities"></div>
+      </section>
     </section>
-    <section class="content-section" id="notifications">
-     <div class="section-heading">
-      <div>
-       <div class="section-kicker">
-        KEEP UP TO DATE
-       </div>
-       <h2>
-        Notifications
-       </h2>
-      </div>
-      <button class="outline-button" id="markReadButton">
-       Mark all as read
-      </button>
-     </div>
-     <div class="panel">
-      <div class="record-list" id="notificationList">
-      </div>
-     </div>
+
+    <section class="page-section" id="activitiesPage">
+      <div class="page-heading"><div><p class="eyebrow">YOUR CAMPUS COMMITMENTS</p><h1>My activities</h1><p class="welcome-subtitle">Activities assigned by your creators. Pick one to see the details and your responsibilities.</p></div><span class="count-note" id="activityCountLabel">3 assigned activities</span></div>
+      <div class="activity-grid" id="activityGrid"></div>
+      <div class="read-only-note"><span>⌑</span><div><strong>Plans are managed by activity creators</strong><p>You can view confirmed details and carry out your assigned responsibilities. Planning information is read-only in this workspace.</p></div></div>
     </section>
-    <footer>
-     Made for making things happen
-     <span>
-      ✳
-     </span>
-    </footer>
-   </main>
-  </div>
-  <dialog class="modal" id="taskDialog">
-   <form id="taskForm">
-    <button class="modal-close" data-dismiss="taskDialog" type="button">
-     &times;
-    </button>
-    <div class="modal-eyebrow">
-     ASSIGNED TASK
-    </div>
-    <h2 id="taskModalTitle">
-    </h2>
-    <div class="task-summary-box">
-     <span class="status-chip" id="taskStatusBadge">
-     </span>
-     <span id="taskDeadline">
-     </span>
-     <span id="taskPriority">
-     </span>
-    </div>
-    <div class="modal-description">
-     <label>
-      What needs to be done
-     </label>
-     <p id="taskModalDescription">
-     </p>
-    </div>
-    <div class="task-info-line">
-     <span>
-      Activity
-     </span>
-     <strong>
-      Autumn dinner &amp; games
-     </strong>
-    </div>
-    <div class="task-info-line">
-     <span>
-      Assigned by
-     </span>
-     <strong>
-      Morgan Chen &middot; Creator
-     </strong>
-    </div>
-    <label>
-     Execution checklist
-    </label>
-    <div class="checklist" id="taskChecklist">
-    </div>
-    <label for="taskStatus">
-     Update task status
-    </label>
-    <select id="taskStatus">
-     <option>
-      Assigned
-     </option>
-     <option>
-      In progress
-     </option>
-     <option>
-      Blocked
-     </option>
-    </select>
-    <div class="modal-actions">
-     <button class="outline-button" data-dismiss="taskDialog" type="button">
-      Cancel
-     </button>
-     <button class="primary-button" type="submit">
-      Save update
-     </button>
-    </div>
-   </form>
-  </dialog>
-  <dialog class="modal" id="submissionDialog">
-   <form id="submissionForm">
-    <button class="modal-close" data-dismiss="submissionDialog" type="button">
-     &times;
-    </button>
-    <div class="modal-eyebrow">
-     TASK COMPLETION
-    </div>
-    <h2>
-     Submit your work
-    </h2>
-    <p>
-     Send a completion update and supporting evidence to the creator.
-    </p>
-    <label for="submissionTask">
-     Task
-    </label>
-    <select id="submissionTask" required="">
-    </select>
-    <label for="submissionNote">
-     Completion note
-    </label>
-    <textarea id="submissionNote" placeholder="Describe what you completed&hellip;" required="" rows="3"></textarea>
-    <label for="evidenceFile">
-     Evidence (optional)
-    </label>
-    <input accept="image/*,.pdf" id="evidenceFile" type="file"/>
-    <div class="evidence-preview" id="evidencePreview">
-    </div>
-    <div class="modal-actions">
-     <button class="outline-button" data-dismiss="submissionDialog" type="button">
-      Cancel
-     </button>
-     <button class="primary-button" type="submit">
-      Submit to creator &nearrow;
-     </button>
-    </div>
-   </form>
-  </dialog>
-  <dialog class="modal" id="issueDialog">
-   <form id="issueForm">
-    <button class="modal-close" data-dismiss="issueDialog" type="button">
-     &times;
-    </button>
-    <div class="modal-eyebrow">
-     EXECUTION SUPPORT
-    </div>
-    <h2>
-     Report an issue
-    </h2>
-    <p>
-     Explain what is preventing you from completing an assigned task.
-    </p>
-    <label for="issueTask">
-     Related task
-    </label>
-    <select id="issueTask" required="">
-    </select>
-    <label for="issueType">
-     Issue type
-    </label>
-    <select id="issueType">
-     <option>
-      Resource unavailable
-     </option>
-     <option>
-      Task instructions unclear
-     </option>
-     <option>
-      Time conflict
-     </option>
-     <option>
-      Location problem
-     </option>
-     <option>
-      Other
-     </option>
-    </select>
-    <label for="issueText">
-     What happened?
-    </label>
-    <textarea id="issueText" placeholder="Add details so Morgan can respond&hellip;" required="" rows="4"></textarea>
-    <div class="modal-actions">
-     <button class="outline-button" data-dismiss="issueDialog" type="button">
-      Cancel
-     </button>
-     <button class="primary-button" type="submit">
-      Send report &nearrow;
-     </button>
-    </div>
-   </form>
-  </dialog>
-  <div aria-live="polite" class="toast" id="toast" role="status">
-  </div>
-  <script src="app.js">
-  </script>
- </body>
+
+    <section class="page-section" id="activityDetailPage">
+      <button class="back-link" id="backToActivities">← Back to my activities</button>
+      <div id="activityDetail"></div>
+    </section>
+
+    <section class="page-section" id="tasksPage">
+      <div class="page-heading tasks-heading"><div><p class="eyebrow">YOUR RESPONSIBILITIES</p><h1>My tasks</h1><p class="welcome-subtitle">Small steps, all moving the activity forward.</p></div>
+        <div class="task-filters"><input id="taskSearch" type="search" placeholder="Search tasks…" aria-label="Search tasks"><select id="statusFilter" aria-label="Filter by status"><option value="All">All statuses</option><option>Assigned</option><option>In progress</option><option>Blocked</option><option>Submitted</option><option>Completed</option></select></div>
+      </div>
+      <div class="selected-activity-bar"><span class="selected-dot"></span><span>Showing tasks for</span><strong id="selectedActivityName">All activities</strong><button id="clearActivityFilter">Show all</button></div>
+      <div id="taskList" class="task-list"></div>
+      <div id="taskEmpty" class="empty-state" hidden>No tasks match your filters. Try another search or status.</div>
+    </section>
+
+    <section class="page-section" id="submissionsPage">
+      <div class="page-heading"><div><p class="eyebrow">WORK YOU HAVE SENT</p><h1>Submissions</h1><p class="welcome-subtitle">A record of the work you've handed over to your activity creators.</p></div></div>
+      <div class="content-panel"><div id="submissionList" class="record-list"></div></div>
+    </section>
+
+    <section class="page-section" id="issuesPage">
+      <div class="page-heading issue-heading"><div><p class="eyebrow">WHEN YOU NEED A HAND</p><h1>Issue reports</h1><p class="welcome-subtitle">Let the creator know when something is preventing a task from moving forward.</p></div><button class="button button-dark" id="reportButton">Report an issue ↗</button></div>
+      <div class="content-panel"><div id="issueList" class="record-list"></div></div>
+    </section>
+
+    <section class="page-section" id="notificationsPage">
+      <div class="page-heading"><div><p class="eyebrow">THE LATEST</p><h1>Notifications</h1><p class="welcome-subtitle">Updates about your assigned activities and tasks.</p></div><button class="button button-light" id="markReadButton">Mark all as read</button></div>
+      <div class="content-panel"><div id="notificationList" class="record-list"></div></div>
+    </section>
+    <footer class="footer">Made for making things happen <span>✳</span></footer>
+  </main>
+</div>
+
+<dialog id="taskDialog" class="modal">
+  <form id="taskForm">
+    <button type="button" class="modal-close" data-close="taskDialog">×</button>
+    <p class="eyebrow">YOUR TASK</p><h2 id="taskModalTitle">Task details</h2>
+    <div class="modal-meta"><span id="taskStatusBadge" class="status-pill"></span><span id="taskDeadline"></span><span id="taskPriority"></span></div>
+    <p id="taskModalDescription" class="modal-description"></p>
+    <div class="read-only-callout">⌑ <span>Activity arrangements are confirmed by the creator. Please follow the instructions below.</span></div>
+    <label class="field-label">Execution checklist</label><div id="taskChecklist" class="checklist"></div>
+    <label class="field-label" for="taskStatus">Update task status</label><select id="taskStatus"><option>Assigned</option><option>In progress</option><option>Blocked</option><option>Submitted</option><option>Completed</option></select>
+    <div class="modal-actions"><button type="button" class="button button-light" data-close="taskDialog">Cancel</button><button type="submit" class="button button-dark">Save update</button></div>
+  </form>
+</dialog>
+
+<dialog id="submissionDialog" class="modal">
+  <form id="submissionForm">
+    <button type="button" class="modal-close" data-close="submissionDialog">×</button>
+    <p class="eyebrow">HAND OVER YOUR WORK</p><h2>Submit a task</h2><p class="modal-intro">Add a short update so the creator knows what has been completed.</p>
+    <label class="field-label" for="submissionTask">Task</label><select id="submissionTask" required></select>
+    <label class="field-label" for="submissionNote">Completion note</label><textarea id="submissionNote" rows="3" placeholder="What did you complete?" required></textarea>
+    <label class="field-label" for="evidenceFile">Evidence (optional)</label><input id="evidenceFile" type="file" accept="image/*,.pdf"><div id="evidencePreview" class="evidence-preview"></div>
+    <div class="modal-actions"><button type="button" class="button button-light" data-close="submissionDialog">Cancel</button><button type="submit" class="button button-dark">Send submission ↗</button></div>
+  </form>
+</dialog>
+
+<dialog id="issueDialog" class="modal">
+  <form id="issueForm">
+    <button type="button" class="modal-close" data-close="issueDialog">×</button>
+    <p class="eyebrow">LET YOUR CREATOR KNOW</p><h2>Report an issue</h2><p class="modal-intro">Explain what is getting in the way. Your report will be recorded in this demo workspace.</p>
+    <label class="field-label" for="issueTask">Related task</label><select id="issueTask" required></select>
+    <label class="field-label" for="issueType">Issue type</label><select id="issueType"><option>Resource unavailable</option><option>Instructions unclear</option><option>Time conflict</option><option>Location problem</option><option>Other</option></select>
+    <label class="field-label" for="issueText">What happened?</label><textarea id="issueText" rows="4" placeholder="Add a few details…" required></textarea>
+    <div class="modal-actions"><button type="button" class="button button-light" data-close="issueDialog">Cancel</button><button type="submit" class="button button-dark">Send report ↗</button></div>
+  </form>
+</dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="app.js"></script>
+</body>
 </html>
