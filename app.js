@@ -172,4 +172,3 @@ $("#topNotifications").addEventListener("click",()=>goTo("notifications"));
 $("#markReadButton").addEventListener("click",()=>{state.notifications.forEach(item=>item.read=true);persist();renderNotifications();renderNavCounts();toast("Notifications marked as read.");});
 document.querySelectorAll("[data-close]").forEach(button=>button.addEventListener("click",()=>$("#"+button.dataset.close).close()));
 render();
-
