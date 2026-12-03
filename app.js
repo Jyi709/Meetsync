@@ -194,7 +194,11 @@ function fillTaskOptions(selector,includeSubmitted=false){
   const options=state.tasks.filter(task=>includeSubmitted?task.status!=="Completed":!["Completed","Submitted"].includes(task.status));
   $(selector).innerHTML=options.map(task=>`<option value="${task.id}">${esc(task.title)} · ${esc(activityById(task.activityId)?.title)}</option>`).join("")||'<option value="">No eligible tasks</option>';
 }
-function openIssue(){fillTaskOptions("#issueTask");$("#issueText").value="";$("#issueDialog").showModal();}
+function openIssue(){
+  fillTaskOptions("#issueTask", false, true);
+  $("#issueText").value="";
+  $("#issueDialog").showModal();
+}
 $("#issueForm").addEventListener("submit",event=>{
   event.preventDefault();const task=state.tasks.find(item=>item.id===$("#issueTask").value),message=$("#issueText").value.trim();if(!task||!message)return;
   state.issues.unshift({id:"I"+Date.now(),taskId:task.id,taskTitle:task.title,type:$("#issueType").value,message,createdAt:new Date().toISOString(),status:"Under review"});
