@@ -29,15 +29,15 @@ const activities = [
 ];
 
 const starterTasks = [
-  {id:"T001",activityId:"dinner",title:"Prepare the venue",note:"Arrange tables, chairs and the welcome area",due:"2026-12-12T15:30:00",priority:"High",status:"In progress",detail:"Prepare the Common Room according to the confirmed layout. Arrange tables and chairs, check the welcome area and report any venue issues to Morgan.",checklist:[["Check the confirmed room layout",true],["Arrange tables and chairs",false],["Prepare the welcome area",false]]},
-  {id:"T002",activityId:"dinner",title:"Send activity reminders",note:"Share the confirmed event details with participants",due:"2026-12-12T12:00:00",priority:"Medium",status:"Assigned",detail:"Send the creator-approved reminder to participants. Include the confirmed time, location and items they should bring. Do not change the activity details.",checklist:[["Review the participant contact list",false],["Use the approved reminder message",false],["Send reminders and record completion",false]]},
-  {id:"T003",activityId:"dinner",title:"Collect approved supplies",note:"Organise the items on the supplied list",due:"2026-12-11T18:00:00",priority:"High",status:"Blocked",detail:"Collect the supplies listed in the activity plan within the approved budget. Report unavailable items or price changes to Morgan before making substitutions.",checklist:[["Review the approved supplies list",true],["Check item availability",false],["Collect available supplies",false]]},
-  {id:"T004",activityId:"dinner",title:"Prepare activity materials",note:"Check and organise games and shared materials",due:"2026-12-12T16:30:00",priority:"Low",status:"Completed",detail:"Check the games and shared materials provided for the activity. Organise them so they are ready for participants.",checklist:[["Check the materials list",true],["Collect the games and materials",true],["Organise materials for use",true]]},
-  {id:"T005",activityId:"dinner",title:"Welcome participants",note:"Help participants find the room when they arrive",due:"2026-12-12T18:15:00",priority:"Medium",status:"Submitted",detail:"Welcome participants at the Common Room entrance and guide them to the activity space. Submit a short completion update after the arrival period.",checklist:[["Check the arrival point",true],["Welcome arriving participants",true]]},
-  {id:"P001",activityId:"picnic",title:"Prepare picnic supplies",note:"Collect the approved blankets, cups and activity kit",due:"2026-12-15T12:00:00",priority:"High",status:"Assigned",detail:"Collect and organise the items on the creator's confirmed picnic supply list. Report unavailable items before making substitutions.",checklist:[["Review the approved supply list",false],["Collect blankets and cups",false],["Pack the activity kit",false]]},
-  {id:"P002",activityId:"picnic",title:"Set up the picnic area",note:"Arrange the confirmed picnic space before guests arrive",due:"2026-12-15T13:15:00",priority:"Medium",status:"Assigned",detail:"Set up the designated area at Campus Green using the confirmed layout. Check the space is tidy and ready for participants.",checklist:[["Check the allocated area",false],["Lay out blankets and seating",false],["Prepare the welcome point",false]]},
-  {id:"G001",activityId:"games",title:"Check board game materials",note:"Make sure the selected games are complete and ready",due:"2026-12-18T17:00:00",priority:"Medium",status:"In progress",detail:"Check the games selected by the creator and make sure all pieces are present. Report missing items before the event.",checklist:[["Collect the selected games",true],["Check pieces and instructions",false],["Arrange games by table",false]]},
-  {id:"G002",activityId:"games",title:"Prepare the welcome desk",note:"Set out the sign-in sheet and name labels",due:"2026-12-18T18:15:00",priority:"Low",status:"Assigned",detail:"Prepare the welcome desk at the confirmed entrance. Use the sign-in sheet and name labels provided by the creator.",checklist:[["Collect sign-in materials",false],["Set out name labels",false]]}
+  {id:"T001",activityId:"dinner",title:"Prepare the venue",note:"Arrange tables, chairs and the welcome area",due:"2026-12-12T15:30:00",priority:"High",status:"Not started",detail:"Prepare the Common Room according to the confirmed layout. Arrange tables and chairs, check the welcome area and report any venue issues to Morgan.",checklist:[["Check the confirmed room layout",false],["Arrange tables and chairs",false],["Prepare the welcome area",false]]},
+  {id:"T002",activityId:"dinner",title:"Send activity reminders",note:"Share the confirmed event details with participants",due:"2026-12-12T12:00:00",priority:"Medium",status:"Not started",detail:"Send the creator-approved reminder to participants. Include the confirmed time, location and items they should bring. Do not change the activity details.",checklist:[["Review the participant contact list",false],["Use the approved reminder message",false],["Send reminders and record completion",false]]},
+  {id:"T003",activityId:"dinner",title:"Collect approved supplies",note:"Organise the items on the supplied list",due:"2026-12-11T18:00:00",priority:"High",status:"Not started",detail:"Collect the supplies listed in the activity plan within the approved budget. Report unavailable items or price changes to Morgan before making substitutions.",checklist:[["Review the approved supplies list",false],["Check item availability",false],["Collect available supplies",false]]},
+  {id:"T004",activityId:"dinner",title:"Prepare activity materials",note:"Check and organise games and shared materials",due:"2026-12-12T16:30:00",priority:"Low",status:"Not started",detail:"Check the games and shared materials provided for the activity. Organise them so they are ready for participants.",checklist:[["Check the materials list",false],["Collect the games and materials",true],["Organise materials for use",true]]},
+  {id:"T005",activityId:"dinner",title:"Welcome participants",note:"Help participants find the room when they arrive",due:"2026-12-12T18:15:00",priority:"Medium",status:"Not started",detail:"Welcome participants at the Common Room entrance and guide them to the activity space. Submit a short completion update after the arrival period.",checklist:[["Check the arrival point",false],["Welcome arriving participants",true]]},
+  {id:"P001",activityId:"picnic",title:"Prepare picnic supplies",note:"Collect the approved blankets, cups and activity kit",due:"2026-12-15T12:00:00",priority:"High",status:"Not started",detail:"Collect and organise the items on the creator's confirmed picnic supply list. Report unavailable items before making substitutions.",checklist:[["Review the approved supply list",false],["Collect blankets and cups",false],["Pack the activity kit",false]]},
+  {id:"P002",activityId:"picnic",title:"Set up the picnic area",note:"Arrange the confirmed picnic space before guests arrive",due:"2026-12-15T13:15:00",priority:"Medium",status:"Not started",detail:"Set up the designated area at Campus Green using the confirmed layout. Check the space is tidy and ready for participants.",checklist:[["Check the allocated area",false],["Lay out blankets and seating",false],["Prepare the welcome point",false]]},
+  {id:"G001",activityId:"games",title:"Check board game materials",note:"Make sure the selected games are complete and ready",due:"2026-12-18T17:00:00",priority:"Medium",status:"Not started",detail:"Check the games selected by the creator and make sure all pieces are present. Report missing items before the event.",checklist:[["Collect the selected games",false],["Check pieces and instructions",false],["Arrange games by table",false]]},
+  {id:"G002",activityId:"games",title:"Prepare the welcome desk",note:"Set out the sign-in sheet and name labels",due:"2026-12-18T18:15:00",priority:"Low",status:"Not started",detail:"Prepare the welcome desk at the confirmed entrance. Use the sign-in sheet and name labels provided by the creator.",checklist:[["Collect sign-in materials",false],["Set out name labels",false]]}
 ];
 
 function freshState(){return {tasks:structuredClone(starterTasks),submissions:[],issues:[],notifications:[
@@ -109,7 +109,7 @@ async function loadCloudState(){
   for(const result of [taskRes,subRes,issueRes,noticeRes,progressRes,profileRes])if(result.error)throw result.error;
   profileNames=Object.fromEntries((profileRes.data||[]).map(p=>[p.id,p.display_name]));
   const progressByTask=Object.fromEntries((progressRes.data||[]).map(row=>[row.task_id,row]));
-  state.tasks=(taskRes.data||[]).map(row=>{const progress=progressByTask[row.id];return {id:row.id,activityId:row.activity_id,title:row.title,note:row.note,due:row.due,priority:row.priority,status:progress?.status==="Submitted"?"Completed":(progress?.status||"Assigned"),detail:row.detail,checklist:progress?.checklist||row.checklist||[]};});
+  state.tasks=(taskRes.data||[]).map(row=>{const progress=progressByTask[row.id];return {id:row.id,activityId:row.activity_id,title:row.title,note:row.note,due:row.due,priority:row.priority,status:progress?.status==="Submitted"?"Completed":(progress?.status||"Not started"),detail:row.detail,checklist:progress?.checklist||(starterTasks.find(item=>item.id===row.id)?.checklist||[]).map(item=>[item[0],false])};});
   state.submissions=(subRes.data||[]).map(row=>({id:row.legacy_id||row.id,user_id:row.user_id,taskId:row.task_id,taskTitle:row.task_title,note:row.note,evidenceName:row.evidence_name,submittedAt:row.submitted_at,status:row.status}));
   state.issues=(issueRes.data||[]).map(row=>({id:row.legacy_id||row.id,user_id:row.user_id,taskId:row.task_id,taskTitle:row.task_title,type:row.type,message:row.message,createdAt:row.created_at,status:row.status}));
   state.notifications=(noticeRes.data||[]).map(row=>({id:row.legacy_id||row.id,title:row.title,message:row.message,time:formatDate(row.created_at),createdAt:row.created_at,read:row.read}));
@@ -208,8 +208,8 @@ function renderDashboard(){
   const blocked=state.tasks.filter(task=>task.status==="Blocked").length;
   const dueSoon=state.tasks.filter(task=>!["Completed","Submitted"].includes(task.status)&&new Date(task.due)-Date.now()<48*3600000).length;
   $("#attentionStat").textContent=blocked+dueSoon;
-  const statuses=["Assigned","In progress","Blocked","Submitted","Completed"];
-  const colours={Assigned:"#aeb9a7","In progress":"#d3a16f",Blocked:"#c97d68",Submitted:"#8299a9",Completed:"#789572"};
+  const statuses=["Not started","In progress","Blocked","Completed"];
+  const colours={"Not started":"#aeb9a7","In progress":"#d3a16f",Blocked:"#c97d68",Completed:"#789572"};
   $("#statusChart").innerHTML=statuses.map(status=>{const count=state.tasks.filter(task=>task.status===status).length;return `<div class="bar-row"><span>${status}</span><div class="bar-track"><span style="width:${count/(total||1)*100}%;background:${colours[status]}"></span></div><b>${count}</b></div>`;}).join("");
   $("#chartLegend").innerHTML=statuses.map(status=>`<span><i style="background:${colours[status]}"></i>${status}</span>`).join("");
   const deadlines=state.tasks.filter(task=>!["Completed","Submitted"].includes(task.status)).sort((a,b)=>new Date(a.due)-new Date(b.due)).slice(0,3);
@@ -254,7 +254,7 @@ function openTask(id){
   if(!task)return;
   activeTaskId=id;
   // Opening an assigned task starts work; progress is then saved per collaborator.
-  if(task.status==="Assigned"){
+  if(task.status==="Not started"){
     task.status="In progress";
     persist();
   }
@@ -283,7 +283,7 @@ $("#saveTaskProgress").addEventListener("click",()=>{
   const task=state.tasks.find(item=>item.id===activeTaskId);
   if(!task)return;
   readTaskChecklist(task);
-  if(task.status==="Assigned")task.status="In progress";
+  if(task.status==="Not started")task.status="In progress";
   updateTaskStatusBadge(task);
   persist();
   $("#taskDialog").close();
@@ -310,7 +310,7 @@ $("#submitTaskCompletion").addEventListener("click",()=>{
       note:"Completed: "+completedItems.join("; "),
       evidenceName:"",
       submittedAt:new Date().toISOString(),
-      status:"Completed"
+      status:"Not started"
     });
   }
   task.status="Completed";
@@ -351,7 +351,7 @@ $("#evidenceFile").addEventListener("change",event=>{
 });
 $("#submissionForm").addEventListener("submit",event=>{
   event.preventDefault();const task=state.tasks.find(item=>item.id===$("#submissionTask").value),note=$("#submissionNote").value.trim();if(!task||!note)return;
-  state.submissions.unshift({id:"S"+Date.now(),user_id:currentUser.id,taskId:task.id,taskTitle:task.title,note,evidenceName:pendingEvidence?.name||"",submittedAt:new Date().toISOString(),status:"Submitted"});
+  state.submissions.unshift({id:"S"+Date.now(),user_id:currentUser.id,taskId:task.id,taskTitle:task.title,note,evidenceName:pendingEvidence?.name||"",submittedAt:new Date().toISOString(),status:"Not started"});
   task.status="Submitted";addNotice("Task submitted",`Your update for ${task.title} has been recorded.`);
   persist();$("#submissionDialog").close();render();toast("Your submission has been saved.");
 });
