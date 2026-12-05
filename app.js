@@ -9,21 +9,21 @@ const activities = [
     id:"dinner", title:"Autumn dinner & games", category:"SOCIAL DINNER",
     date:"12 December · 6:30 PM", location:"Common Room, Building C",
     creator:"Morgan Chen", description:"An easy-going evening to catch up, share a meal and play a few games.",
-    image:"photo-dinner", imageUrl:"https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1100&q=85",
+    image:"photo-dinner", imageUrl:"https://raw.githubusercontent.com/Jyi709/Meetsync/main/Dinner.jpg",
     role:"Venue & guest support", tasks:["T001","T002","T003","T004","T005"]
   },
   {
     id:"picnic", title:"Campus winter picnic", category:"OUTDOOR SOCIAL",
     date:"15 December · 2:00 PM", location:"Campus Green",
     creator:"Alex Morgan", description:"A relaxed afternoon outdoors with warm drinks, simple games and time to meet new people.",
-    image:"photo-picnic", imageUrl:"https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=1100&q=85",
+    image:"photo-picnic", imageUrl:"https://raw.githubusercontent.com/Jyi709/Meetsync/main/Campus%20picnic.jpg",
     role:"Set-up & supplies", tasks:["P001","P002"]
   },
   {
     id:"games", title:"Board game evening", category:"STUDENT COMMUNITY",
     date:"18 December · 7:00 PM", location:"Student Union, Room 2.14",
     creator:"Taylor Wong", description:"An informal board game night with a few familiar favourites and new games to try.",
-    image:"photo-games", imageUrl:"https://images.unsplash.com/photo-1610890716171-6b1bb98ffd09?auto=format&fit=crop&w=1100&q=85",
+    image:"photo-games", imageUrl:"https://raw.githubusercontent.com/Jyi709/Meetsync/main/Board%20game.jpg",
     role:"Materials & welcome desk", tasks:["G001","G002"]
   }
 ];
