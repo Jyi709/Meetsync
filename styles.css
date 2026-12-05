@@ -59,7 +59,7 @@ h1{font-size:27px;font-weight:650;letter-spacing:-1px;line-height:1.2;margin:0}
 .read-only{display:none}
 .feature-activity{display:grid;grid-template-columns:minmax(220px,.82fr) minmax(330px,1.18fr);min-height:230px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow)}
 .feature-photo{position:relative;min-height:230px;background-size:cover;background-position:center}
-.photo-dinner{background-image:linear-gradient(180deg,rgba(0,0,0,.02),rgba(0,0,0,.12)),url("https://raw.githubusercontent.com/Jyi709/Meetsync/main/Dinner.jpg")}
+.photo-dinner{background-image:url("https://raw.githubusercontent.com/Jyi709/Meetsync/main/Dinner.jpg")}
 .photo-tag{display:none}
 .photo-caption{position:absolute;left:18px;bottom:16px;color:#fff;font-size:14px;font-weight:600}
 .feature-content{padding:23px 25px 18px;display:flex;flex-direction:column}
@@ -243,8 +243,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
 /* Activity imagery */
-.photo-picnic{background-image:linear-gradient(180deg,rgba(0,0,0,.02),rgba(0,0,0,.12)),url("https://raw.githubusercontent.com/Jyi709/Meetsync/main/Campus%20picnic.jpg")}
-.photo-games{background-image:linear-gradient(180deg,rgba(0,0,0,.02),rgba(0,0,0,.12)),url("https://raw.githubusercontent.com/Jyi709/Meetsync/main/Board%20game.jpg")}
+.photo-picnic{background-image:url("https://raw.githubusercontent.com/Jyi709/Meetsync/main/Campus%20picnic.jpg")}
+.photo-games{background-image:url("https://raw.githubusercontent.com/Jyi709/Meetsync/main/Board%20game.jpg")}
 
 .auth-gate{position:fixed;inset:0;z-index:100;background:var(--bg);display:grid;place-items:center;padding:24px}
 .auth-card{width:min(360px,100%);background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:30px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:12px}
@@ -264,3 +264,53 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 #taskChecklist .check-item{padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
 #taskChecklist .check-item:has(input:checked){background:var(--surface-soft,#f7f7fa)}
 #taskChecklist .check-item input{width:15px;height:15px;flex:0 0 auto}
+
+
+/* Consistent, natural activity photography */
+.photo-dinner,.photo-picnic,.photo-games{
+  background-size:cover;
+  background-position:center;
+  background-repeat:no-repeat;
+}
+.feature-activity{
+  grid-template-columns:1fr;
+}
+.feature-photo{
+  width:100%;
+  aspect-ratio:16/9;
+  min-height:0;
+  height:auto;
+}
+.feature-content{
+  padding:20px 22px;
+}
+.activity-cover{
+  height:auto;
+  aspect-ratio:16/9;
+}
+.activity-cover:after{display:none}
+.activity-cover-label{
+  background:rgba(255,255,255,.94);
+  backdrop-filter:blur(6px);
+}
+.detail-hero{
+  grid-template-columns:1fr;
+}
+.detail-cover{
+  width:100%;
+  aspect-ratio:16/9;
+  min-height:0;
+  height:auto;
+}
+.mini-thumb{
+  width:64px;
+  height:auto;
+  aspect-ratio:16/9;
+  border-radius:7px;
+  background-size:cover;
+  background-position:center;
+}
+@media(max-width:600px){
+  .feature-photo,.activity-cover,.detail-cover{aspect-ratio:16/9}
+  .feature-content{padding:17px}
+}
