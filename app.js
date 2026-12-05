@@ -47,7 +47,7 @@ function freshState(){return {tasks:structuredClone(starterTasks),submissions:[]
 function loadState(){try{const saved=localStorage.getItem(STORAGE_KEY);if(saved){const parsed=JSON.parse(saved);if(parsed.tasks&&parsed.notifications)return parsed;}}catch(e){console.warn("Saved data could not be loaded.",e);}return freshState();}
 let state=freshState(), selectedActivityId="dinner", activeTaskId=null, selectedTaskActivity="All", pendingEvidence=null, toastTimer=null;
 let currentUser=null, currentProfile=null, profileNames={};
-const syncedSubmissionIds=new Set(), syncedIssueIds=new Set();
+const syncedSubmissionIds=new Set(), syncedIssueIds=new Set(), taskSnapshot=new Map();
 
 const $ = selector => document.querySelector(selector);
 const esc = value => String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -57,8 +57,12 @@ async function persist(){
   if(!currentUser)return;
   try{
     const taskRows=state.tasks.map(task=>({id:task.id,activity_id:task.activityId,title:task.title,note:task.note,due:task.due?new Date(task.due).toISOString():null,priority:task.priority,status:task.status,detail:task.detail,checklist:task.checklist,updated_by:currentUser.id,updated_at:new Date().toISOString()}));
-    const taskResult=await supabase.from("tasks").upsert(taskRows,{onConflict:"id"});
-    if(taskResult.error)throw taskResult.error;
+    const changedTaskRows=taskRows.filter(row=>taskSnapshot.get(row.id)!==JSON.stringify({activity_id:row.activity_id,title:row.title,note:row.note,due:row.due,priority:row.priority,status:row.status,detail:row.detail,checklist:row.checklist}));
+    if(changedTaskRows.length){
+      const taskResult=await supabase.from("tasks").upsert(changedTaskRows,{onConflict:"id"});
+      if(taskResult.error)throw taskResult.error;
+      changedTaskRows.forEach(row=>taskSnapshot.set(row.id,JSON.stringify({activity_id:row.activity_id,title:row.title,note:row.note,due:row.due,priority:row.priority,status:row.status,detail:row.detail,checklist:row.checklist})));
+    }
     const newSubmissions=state.submissions.filter(item=>!syncedSubmissionIds.has(item.id));
     if(newSubmissions.length){
       const rows=newSubmissions.map(item=>({legacy_id:item.id,user_id:currentUser.id,task_id:item.taskId,task_title:item.taskTitle,note:item.note,evidence_name:item.evidenceName||"",submitted_at:item.submittedAt,status:item.status||"Submitted"}));
@@ -108,6 +112,7 @@ async function loadCloudState(){
   for(const result of [taskRes,subRes,issueRes,noticeRes,profileRes])if(result.error)throw result.error;
   profileNames=Object.fromEntries((profileRes.data||[]).map(p=>[p.id,p.display_name]));
   state.tasks=(taskRes.data||[]).map(row=>({id:row.id,activityId:row.activity_id,title:row.title,note:row.note,due:row.due,priority:row.priority,status:row.status,detail:row.detail,checklist:row.checklist||[]}));
+  taskSnapshot.clear();state.tasks.forEach(task=>taskSnapshot.set(task.id,JSON.stringify({activity_id:task.activityId,title:task.title,note:task.note,due:task.due?new Date(task.due).toISOString():null,priority:task.priority,status:task.status,detail:task.detail,checklist:task.checklist})));
   state.submissions=(subRes.data||[]).map(row=>({id:row.legacy_id||row.id,user_id:row.user_id,taskId:row.task_id,taskTitle:row.task_title,note:row.note,evidenceName:row.evidence_name,submittedAt:row.submitted_at,status:row.status}));
   state.issues=(issueRes.data||[]).map(row=>({id:row.legacy_id||row.id,user_id:row.user_id,taskId:row.task_id,taskTitle:row.task_title,type:row.type,message:row.message,createdAt:row.created_at,status:row.status}));
   state.notifications=(noticeRes.data||[]).map(row=>({id:row.legacy_id||row.id,title:row.title,message:row.message,time:formatDate(row.created_at),createdAt:row.created_at,read:row.read}));
@@ -135,6 +140,7 @@ $("#identityForm").addEventListener("submit",async event=>{
     let user=currentUser;const {data:sessionData}=await supabase.auth.getSession();
     if(sessionData.session)user=sessionData.session.user;
     else{const {data,error}=await supabase.auth.signInAnonymously({options:{data:{display_name:name}}});if(error)throw error;user=data.user;}
+    currentUser=user;
     let {data:profile,error:profileError}=await supabase.from("profiles").select("id,display_name").eq("id",user.id).maybeSingle();if(profileError)throw profileError;
     if(!profile){const {data:created,error:createError}=await supabase.from("profiles").insert({id:user.id,display_name:name}).select("id,display_name").single();if(createError){if(createError.code==="23505")throw new Error("This username is already in use. Choose a different name.");throw createError;}profile=created;}
     await enterWorkspace(user,profile);
