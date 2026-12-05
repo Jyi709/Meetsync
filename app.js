@@ -1,7 +1,7 @@
-/* MeetSync 2.0
-   Front-end demonstration only. Activity plans are read-only for co-organisers.
-   All updates are saved in this browser with LocalStorage.
-*/
+/* MeetSync · shared experiment workspace */
+const SUPABASE_URL = "https://azfbzhftqyomkywrdnlt.supabase.co";
+const SUPABASE_KEY = "sb_publishable_vGmxv-ygatU03buivwC3NA_zZOiLKx1";
+const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const STORAGE_KEY = "meetsync_v2_workspace";
 
 const activities = [
@@ -45,16 +45,105 @@ function freshState(){return {tasks:structuredClone(starterTasks),submissions:[]
   {id:"N2",title:"New task assigned",message:"You have been assigned Prepare the venue.",time:"Today",read:false}
 ]};}
 function loadState(){try{const saved=localStorage.getItem(STORAGE_KEY);if(saved){const parsed=JSON.parse(saved);if(parsed.tasks&&parsed.notifications)return parsed;}}catch(e){console.warn("Saved data could not be loaded.",e);}return freshState();}
-let state=loadState(), selectedActivityId="dinner", activeTaskId=null, selectedTaskActivity="All", pendingEvidence=null, toastTimer=null;
+let state=freshState(), selectedActivityId="dinner", activeTaskId=null, selectedTaskActivity="All", pendingEvidence=null, toastTimer=null;
+let currentUser=null, currentProfile=null, profileNames={};
+const syncedSubmissionIds=new Set(), syncedIssueIds=new Set();
 
 const $ = selector => document.querySelector(selector);
 const esc = value => String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const activityById = id => activities.find(activity=>activity.id===id);
 const statusClass = status => status.toLowerCase().replaceAll(" ","-");
-function persist(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state));}catch(error){toast("Browser storage is full. Please remove a large attachment.");}}
+async function persist(){
+  if(!currentUser)return;
+  try{
+    const taskRows=state.tasks.map(task=>({id:task.id,activity_id:task.activityId,title:task.title,note:task.note,due:task.due?new Date(task.due).toISOString():null,priority:task.priority,status:task.status,detail:task.detail,checklist:task.checklist,updated_by:currentUser.id,updated_at:new Date().toISOString()}));
+    const taskResult=await supabase.from("tasks").upsert(taskRows,{onConflict:"id"});
+    if(taskResult.error)throw taskResult.error;
+    const newSubmissions=state.submissions.filter(item=>!syncedSubmissionIds.has(item.id));
+    if(newSubmissions.length){
+      const rows=newSubmissions.map(item=>({legacy_id:item.id,user_id:currentUser.id,task_id:item.taskId,task_title:item.taskTitle,note:item.note,evidence_name:item.evidenceName||"",submitted_at:item.submittedAt,status:item.status||"Submitted"}));
+      const result=await supabase.from("submissions").insert(rows);if(result.error)throw result.error;
+      newSubmissions.forEach(item=>syncedSubmissionIds.add(item.id));
+    }
+    const newIssues=state.issues.filter(item=>!syncedIssueIds.has(item.id));
+    if(newIssues.length){
+      const rows=newIssues.map(item=>({legacy_id:item.id,user_id:currentUser.id,task_id:item.taskId,task_title:item.taskTitle,type:item.type,message:item.message,created_at:item.createdAt,status:item.status||"Under review"}));
+      const result=await supabase.from("issues").insert(rows);if(result.error)throw result.error;
+      newIssues.forEach(item=>syncedIssueIds.add(item.id));
+    }
+    if(state.notifications.length){
+      const rows=state.notifications.map(item=>({legacy_id:item.id,user_id:currentUser.id,title:item.title,message:item.message,created_at:item.createdAt||new Date().toISOString(),read:!!item.read}));
+      const result=await supabase.from("notifications").upsert(rows,{onConflict:"user_id,legacy_id"});if(result.error)throw result.error;
+    }
+  }catch(error){console.error("Cloud save failed:",error);toast("Cloud save failed. Please try again.");}
+}
 function toast(message){const el=$("#toast");el.textContent=message;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),2500);}
 function formatDate(value){const date=new Date(value);return Number.isNaN(date.getTime())?value:date.toLocaleString("en-GB",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"});}
 function addNotice(title,message){state.notifications.unshift({id:"N"+Date.now(),title,message,time:"Just now",read:false});}
+
+function showAuthGate(message=""){ $("#authGate").hidden=false; $("#appShell").hidden=true; $("#authError").textContent=message; }
+function hideAuthGate(){ $("#authGate").hidden=true; $("#appShell").hidden=false; }
+function initials(name){return String(name||"").trim().split(/\s+/).slice(0,2).map(part=>part[0]||"").join("").toUpperCase()||"U";}
+function setCurrentIdentity(name){
+  $("#welcomeName").textContent=name;$("#currentUserName").textContent=name;
+  $("#currentAvatar").textContent=initials(name);$("#topAvatar").textContent=initials(name);
+  const hour=new Date().getHours();$("#welcomeGreeting").textContent=(hour<12?"Good morning":hour<18?"Good afternoon":"Good evening")+", ";
+}
+async function migrateLegacyData(){
+  let legacy;try{legacy=JSON.parse(localStorage.getItem(STORAGE_KEY)||"null");}catch(_){legacy=null;}
+  if(!legacy)return;
+  const oldSubs=Array.isArray(legacy.submissions)?legacy.submissions:[];
+  const oldIssues=Array.isArray(legacy.issues)?legacy.issues:[];
+  if(oldSubs.length){const rows=oldSubs.map(item=>({legacy_id:"legacy-"+item.id,user_id:currentUser.id,task_id:item.taskId,task_title:item.taskTitle||"Archived task",note:item.note||"",evidence_name:item.evidenceName||"",submitted_at:item.submittedAt||new Date().toISOString(),status:item.status||"Submitted"}));const {error}=await supabase.from("submissions").upsert(rows,{onConflict:"legacy_id",ignoreDuplicates:true});if(error)console.warn("Legacy submissions were not migrated:",error);}
+  if(oldIssues.length){const rows=oldIssues.filter(item=>item.taskId).map(item=>({legacy_id:"legacy-"+item.id,user_id:currentUser.id,task_id:item.taskId,task_title:item.taskTitle||"Archived task",type:item.type||"Other",message:item.message||"",created_at:item.createdAt||new Date().toISOString(),status:item.status||"Under review"}));if(rows.length){const {error}=await supabase.from("issues").upsert(rows,{onConflict:"legacy_id",ignoreDuplicates:true});if(error)console.warn("Legacy issues were not migrated:",error);}}
+}
+async function loadCloudState(){
+  const [taskRes,subRes,issueRes,noticeRes,profileRes]=await Promise.all([
+    supabase.from("tasks").select("*").order("id"),
+    supabase.from("submissions").select("*").order("submitted_at",{ascending:false}),
+    supabase.from("issues").select("*").order("created_at",{ascending:false}),
+    supabase.from("notifications").select("*").eq("user_id",currentUser.id).order("created_at",{ascending:false}),
+    supabase.from("profiles").select("id,display_name")
+  ]);
+  for(const result of [taskRes,subRes,issueRes,noticeRes,profileRes])if(result.error)throw result.error;
+  profileNames=Object.fromEntries((profileRes.data||[]).map(p=>[p.id,p.display_name]));
+  state.tasks=(taskRes.data||[]).map(row=>({id:row.id,activityId:row.activity_id,title:row.title,note:row.note,due:row.due,priority:row.priority,status:row.status,detail:row.detail,checklist:row.checklist||[]}));
+  state.submissions=(subRes.data||[]).map(row=>({id:row.legacy_id||row.id,user_id:row.user_id,taskId:row.task_id,taskTitle:row.task_title,note:row.note,evidenceName:row.evidence_name,submittedAt:row.submitted_at,status:row.status}));
+  state.issues=(issueRes.data||[]).map(row=>({id:row.legacy_id||row.id,user_id:row.user_id,taskId:row.task_id,taskTitle:row.task_title,type:row.type,message:row.message,createdAt:row.created_at,status:row.status}));
+  state.notifications=(noticeRes.data||[]).map(row=>({id:row.legacy_id||row.id,title:row.title,message:row.message,time:formatDate(row.created_at),createdAt:row.created_at,read:row.read}));
+  state.submissions.forEach(item=>syncedSubmissionIds.add(item.id));state.issues.forEach(item=>syncedIssueIds.add(item.id));
+  if(!state.notifications.length){state.notifications=[{id:"N1",title:"Workspace ready",message:"Your experiment workspace is connected and ready to use.",time:"Just now",createdAt:new Date().toISOString(),read:false}];await persist();}
+}
+async function enterWorkspace(user,profile){
+  currentUser=user;currentProfile=profile;setCurrentIdentity(profile.display_name);
+  await migrateLegacyData();await loadCloudState();hideAuthGate();render();
+  const hash=location.hash.replace("#","");if(hash&&document.getElementById(hash+"Page"))setPage(hash);
+}
+async function initialize(){
+  showAuthGate();const {data,error}=await supabase.auth.getSession();
+  if(error){showAuthGate(error.message);return;}if(!data.session)return;
+  currentUser=data.session.user;
+  const {data:profile,error:profileError}=await supabase.from("profiles").select("id,display_name").eq("id",currentUser.id).maybeSingle();
+  if(profileError){showAuthGate(profileError.message);return;}
+  if(profile){try{await enterWorkspace(currentUser,profile);}catch(err){showAuthGate("Unable to load workspace: "+err.message);}}
+}
+$("#identityForm").addEventListener("submit",async event=>{
+  event.preventDefault();const name=$("#identityName").value.trim();
+  if(name.length<2||name.length>40){$("#authError").textContent="Use a name between 2 and 40 characters.";return;}
+  const button=$("#identityContinue");button.disabled=true;button.textContent="Connecting…";$("#authError").textContent="";
+  try{
+    let user=currentUser;const {data:sessionData}=await supabase.auth.getSession();
+    if(sessionData.session)user=sessionData.session.user;
+    else{const {data,error}=await supabase.auth.signInAnonymously({options:{data:{display_name:name}}});if(error)throw error;user=data.user;}
+    let {data:profile,error:profileError}=await supabase.from("profiles").select("id,display_name").eq("id",user.id).maybeSingle();if(profileError)throw profileError;
+    if(!profile){const {data:created,error:createError}=await supabase.from("profiles").insert({id:user.id,display_name:name}).select("id,display_name").single();if(createError){if(createError.code==="23505")throw new Error("This username is already in use. Choose a different name.");throw createError;}profile=created;}
+    await enterWorkspace(user,profile);
+  }catch(error){
+    console.error(error);$("#authError").textContent=error.message.includes("anonymous")||error.message.includes("Anonymous")?"Anonymous sign-in is not enabled yet. Enable it in Supabase Authentication → Sign In / Providers → Anonymous.":error.message;
+    if(currentUser&&error.message.includes("already in use")){await supabase.auth.signOut();currentUser=null;}
+  }finally{button.disabled=false;button.textContent="Continue";}
+});
+
 function setPage(name){document.querySelectorAll(".page-section").forEach(section=>section.classList.remove("active-page"));const page=$("#"+name+"Page");if(page)page.classList.add("active-page");document.querySelectorAll(".nav-link").forEach(link=>link.classList.toggle("active",link.dataset.page===name));$("#crumbPage").textContent=({dashboard:"Dashboard",activities:"My activities",activityDetail:"Activity details",tasks:"My tasks",submissions:"Submission History",issues:"Issue reports",notifications:"Notifications"})[name]||"Dashboard";window.scrollTo({top:0,behavior:"smooth"});}
 function goTo(name){location.hash=name==="activityDetail"?"activity-detail":name;setPage(name);}
 function render(){
@@ -226,10 +315,10 @@ $("#submissionForm").addEventListener("submit",event=>{
   persist();$("#submissionDialog").close();render();toast("Your submission has been saved.");
 });
 function renderSubmissions(){
-  $("#submissionList").innerHTML=state.submissions.length?state.submissions.map(item=>`<article class="record-item"><div class="record-icon">↥</div><div class="record-body"><strong>${esc(item.taskTitle)}</strong><p>${esc(item.note)}</p><small>${formatDate(item.submittedAt)} · ${item.evidenceName?"Attachment: "+esc(item.evidenceName):"No attachment"}</small></div><span class="status-pill status-submitted">Submitted</span></article>`).join(""):'<div class="empty-inline">No submissions yet. Completed work will appear here.</div>';
+  $("#submissionList").innerHTML=state.submissions.length?state.submissions.map(item=>`<article class="record-item"><div class="record-icon">↥</div><div class="record-body"><strong>${esc(item.taskTitle)}</strong><p>${esc(item.note)}</p><small>${esc(profileNames[item.user_id]||"Collaborator")} · ${formatDate(item.submittedAt)} · ${item.evidenceName?"Attachment: "+esc(item.evidenceName):"No attachment"}</small></div><span class="status-pill status-submitted">Submitted</span></article>`).join(""):'<div class="empty-inline">No submissions yet. Completed work will appear here.</div>';
 }
 function renderIssues(){
-  $("#issueList").innerHTML=state.issues.length?state.issues.map(item=>`<article class="record-item"><div class="record-icon">⚑</div><div class="record-body"><strong>${esc(item.taskTitle)} · ${esc(item.type)}</strong><p>${esc(item.message)}</p><small>${formatDate(item.createdAt)}</small></div><span class="status-pill status-blocked">${esc(item.status)}</span></article>`).join(""):'<div class="empty-inline">No issues reported. If something blocks your work, you can let the creator know here.</div>';
+  $("#issueList").innerHTML=state.issues.length?state.issues.map(item=>`<article class="record-item"><div class="record-icon">⚑</div><div class="record-body"><strong>${esc(item.taskTitle)} · ${esc(item.type)}</strong><p>${esc(item.message)}</p><small>${esc(profileNames[item.user_id]||"Collaborator")} · ${formatDate(item.createdAt)}</small></div><span class="status-pill status-blocked">${esc(item.status)}</span></article>`).join(""):'<div class="empty-inline">No issues reported. If something blocks your work, you can let the creator know here.</div>';
 }
 function renderNotifications(){
   $("#notificationList").innerHTML=state.notifications.length?state.notifications.map(item=>`<article class="record-item ${item.read?"record-read":""}"><div class="record-icon">♧</div><div class="record-body"><strong>${esc(item.title)}</strong><p>${esc(item.message)}</p><small>${esc(item.time)}</small></div><span class="${item.read?"read-label":"unread-label"}">${item.read?"Read":"New"}</span></article>`).join("") :`<div class="empty-inline">You're all caught up.</div>`;
@@ -247,17 +336,6 @@ $("#clearActivityFilter").addEventListener("click",()=>{selectedTaskActivity="Al
 $("#reportButton").addEventListener("click",openIssue);$("#sidebarReport").addEventListener("click",openIssue);
 $("#topNotifications").addEventListener("click",()=>goTo("notifications"));
 $("#markReadButton").addEventListener("click",()=>{state.notifications.forEach(item=>item.read=true);persist();renderNotifications();renderNavCounts();toast("Notifications marked as read.");});
-$("#finishTestButton").addEventListener("click",()=>{
-  const confirmed=window.confirm(
-    "Finish this test? All changes made during this session will be cleared."
-  );
-
-  if(!confirmed)return;
-
-  localStorage.removeItem(STORAGE_KEY);
-
-  window.location.hash="dashboard";
-  window.location.reload();
-});
+$("#signOutButton").addEventListener("click",async()=>{await supabase.auth.signOut();currentUser=null;currentProfile=null;location.hash="";showAuthGate();});
 document.querySelectorAll("[data-close]").forEach(button=>button.addEventListener("click",()=>$("#"+button.dataset.close).close()));
-render();
+initialize();
