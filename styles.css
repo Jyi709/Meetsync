@@ -245,3 +245,15 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 /* Activity imagery */
 .photo-picnic{background-image:linear-gradient(180deg,rgba(0,0,0,.02),rgba(0,0,0,.12)),url("https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=1100&q=85")}
 .photo-games{background-image:linear-gradient(180deg,rgba(0,0,0,.02),rgba(0,0,0,.12)),url("https://images.unsplash.com/photo-1610890716171-6b1bb98ffd09?auto=format&fit=crop&w=1100&q=85")}
+
+.auth-gate{position:fixed;inset:0;z-index:100;background:var(--bg);display:grid;place-items:center;padding:24px}
+.auth-card{width:min(360px,100%);background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:30px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:12px}
+.auth-mark{width:34px;height:34px;border-radius:9px;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:700}
+.auth-brand{font-size:16px;font-weight:650;letter-spacing:-.4px;margin-bottom:12px}.auth-brand span{color:var(--accent)}
+.auth-card h1{font-size:22px;margin:0;letter-spacing:-.7px}.auth-card p{font-size:12px;color:var(--muted);margin:0 0 6px}
+.auth-card label{font-size:11px;font-weight:600;color:#555a63}
+.auth-card input{width:100%;border:1px solid var(--line-strong);border-radius:7px;padding:11px 12px;font:inherit;font-size:13px;outline:none}
+.auth-card input:focus{border-color:#aab0ee;box-shadow:0 0 0 3px rgba(94,106,210,.10)}
+.auth-card .button{margin-top:4px}
+.auth-error{min-height:16px;color:#b65f50;font-size:11px;line-height:1.4}
+#appShell[hidden],#authGate[hidden]{display:none}
