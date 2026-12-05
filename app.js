@@ -100,7 +100,7 @@ async function migrateLegacyData(){
 async function loadCloudState(){
   const [taskRes,subRes,issueRes,noticeRes,progressRes,profileRes]=await Promise.all([
     sbClient.from("tasks").select("*").order("id"),
-    sbClient.from("submissions").select("*").order("submitted_at",{ascending:false}),
+    sbClient.from("submissions").select("*").eq("user_id",currentUser.id).order("submitted_at",{ascending:false}),
     sbClient.from("issues").select("*").order("created_at",{ascending:false}),
     sbClient.from("notifications").select("*").eq("user_id",currentUser.id).order("created_at",{ascending:false}),
     sbClient.from("task_progress").select("task_id,status,checklist").eq("user_id",currentUser.id),
@@ -356,7 +356,8 @@ $("#submissionForm").addEventListener("submit",event=>{
   persist();$("#submissionDialog").close();render();toast("Your submission has been saved.");
 });
 function renderSubmissions(){
-  $("#submissionList").innerHTML=state.submissions.length?state.submissions.map(item=>`<article class="record-item"><div class="record-icon">↥</div><div class="record-body"><strong>${esc(item.taskTitle)}</strong><p>${esc(item.note)}</p><small>${esc(profileNames[item.user_id]||"Collaborator")} · ${formatDate(item.submittedAt)} · ${item.evidenceName?"Attachment: "+esc(item.evidenceName):"No attachment"}</small></div><span class="status-pill status-submitted">Submitted</span></article>`).join(""):'<div class="empty-inline">No submissions yet. Completed work will appear here.</div>';
+  const mySubmissions=state.submissions.filter(item=>item.user_id===currentUser?.id);
+  $("#submissionList").innerHTML=mySubmissions.length?mySubmissions.map(item=>`<article class="record-item"><div class="record-icon">↥</div><div class="record-body"><strong>${esc(item.taskTitle)}</strong><p>${esc(item.note)}</p><small>${formatDate(item.submittedAt)} · ${item.evidenceName?"Attachment: "+esc(item.evidenceName):"No attachment"}</small></div><span class="status-pill status-submitted">Submitted</span></article>`).join(""):'<div class="empty-inline">No submissions yet. Completed work will appear here.</div>';
 }
 function renderIssues(){
   $("#issueList").innerHTML=state.issues.length?state.issues.map(item=>`<article class="record-item"><div class="record-icon">⚑</div><div class="record-body"><strong>${esc(item.taskTitle)} · ${esc(item.type)}</strong><p>${esc(item.message)}</p><small>${esc(profileNames[item.user_id]||"Collaborator")} · ${formatDate(item.createdAt)}</small></div><span class="status-pill status-blocked">${esc(item.status)}</span></article>`).join(""):'<div class="empty-inline">No issues reported. If something blocks your work, you can let the creator know here.</div>';
