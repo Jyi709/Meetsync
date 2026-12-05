@@ -273,13 +273,14 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
   background-repeat:no-repeat;
 }
 .feature-activity{
-  grid-template-columns:1fr;
+  grid-template-columns:minmax(180px,.72fr) minmax(0,1.28fr);
+  align-items:stretch;
 }
 .feature-photo{
   width:100%;
-  aspect-ratio:16/9;
-  min-height:0;
-  height:auto;
+  aspect-ratio:4/3;
+  min-height:190px;
+  height:100%;
 }
 .feature-content{
   padding:20px 22px;
@@ -311,6 +312,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
   background-position:center;
 }
 @media(max-width:600px){
+  .feature-activity{grid-template-columns:1fr}
   .feature-photo,.activity-cover,.detail-cover{aspect-ratio:16/9}
+  .feature-photo{min-height:0;height:auto}
   .feature-content{padding:17px}
 }
