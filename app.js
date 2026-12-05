@@ -3,6 +3,7 @@ const SUPABASE_URL = "https://azfbzhftqyomkywrdnlt.supabase.co";
 const SUPABASE_KEY = "sb_publishable_vGmxv-ygatU03buivwC3NA_zZOiLKx1";
 const sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const STORAGE_KEY = "meetsync_v2_workspace";
+const IDENTITY_SESSIONS_KEY = "meetsync_identity_sessions_v1";
 
 const activities = [
   {
@@ -81,6 +82,18 @@ function toast(message){const el=$("#toast");el.textContent=message;el.classList
 function formatDate(value){const date=new Date(value);return Number.isNaN(date.getTime())?value:date.toLocaleString("en-GB",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"});}
 function addNotice(title,message){state.notifications.unshift({id:"N"+Date.now(),title,message,time:"Just now",createdAt:new Date().toISOString(),read:false});}
 
+function normalizeUsername(name){return String(name||"").trim().toLocaleLowerCase();}
+function readIdentitySessions(){try{return JSON.parse(localStorage.getItem(IDENTITY_SESSIONS_KEY)||"{}");}catch(_){return {};}}
+function saveIdentitySession(name,session){
+  if(!name||!session?.access_token||!session?.refresh_token)return;
+  const sessions=readIdentitySessions();
+  sessions[normalizeUsername(name)]={access_token:session.access_token,refresh_token:session.refresh_token};
+  try{localStorage.setItem(IDENTITY_SESSIONS_KEY,JSON.stringify(sessions));}catch(error){console.warn("Could not remember this local identity",error);}
+}
+function forgetIdentitySession(name){
+  const sessions=readIdentitySessions();delete sessions[normalizeUsername(name)];
+  try{localStorage.setItem(IDENTITY_SESSIONS_KEY,JSON.stringify(sessions));}catch(_){}
+}
 function showAuthGate(message=""){ $("#authGate").hidden=false; $("#appShell").hidden=true; $("#authError").textContent=message; }
 function hideAuthGate(){ $("#authGate").hidden=true; $("#appShell").hidden=false; }
 function initials(name){return String(name||"").trim().split(/\s+/).slice(0,2).map(part=>part[0]||"").join("").toUpperCase()||"U";}
@@ -130,20 +143,75 @@ async function initialize(){
   if(profile){try{await enterWorkspace(currentUser,profile);}catch(err){showAuthGate("Unable to load workspace: "+err.message);}}
 }
 $("#identityForm").addEventListener("submit",async event=>{
-  event.preventDefault();const name=$("#identityName").value.trim();
+  event.preventDefault();
+  const name=$("#identityName").value.trim();
+  const usernameKey=normalizeUsername(name);
   if(name.length<2||name.length>40){$("#authError").textContent="Use a name between 2 and 40 characters.";return;}
   const button=$("#identityContinue");button.disabled=true;button.textContent="Connecting…";$("#authError").textContent="";
   try{
-    let user=currentUser;const {data:sessionData}=await sbClient.auth.getSession();
-    if(sessionData.session)user=sessionData.session.user;
-    else{const {data,error}=await sbClient.auth.signInAnonymously({options:{data:{display_name:name}}});if(error)throw error;user=data.user;}
-    currentUser=user;
-    let {data:profile,error:profileError}=await sbClient.from("profiles").select("id,display_name").eq("id",user.id).maybeSingle();if(profileError)throw profileError;
-    if(!profile){const {data:created,error:createError}=await sbClient.from("profiles").insert({id:user.id,display_name:name}).select("id,display_name").single();if(createError){if(createError.code==="23505")throw new Error("This username is already in use. Choose a different name.");throw createError;}profile=created;}
+    let user=null,profile=null;
+    const {data:sessionData,error:sessionError}=await sbClient.auth.getSession();
+    if(sessionError)throw sessionError;
+    if(sessionData.session){
+      user=sessionData.session.user;
+      const result=await sbClient.from("profiles").select("id,display_name").eq("id",user.id).maybeSingle();
+      if(result.error)throw result.error;
+      profile=result.data;
+      if(profile&&normalizeUsername(profile.display_name)!==usernameKey){
+        await sbClient.auth.signOut();user=null;profile=null;
+      }
+    }
+    if(!user){
+      const saved=readIdentitySessions()[usernameKey];
+      if(saved){
+        const restored=await sbClient.auth.setSession(saved);
+        if(!restored.error){
+          user=restored.data.user;
+          const result=await sbClient.from("profiles").select("id,display_name").eq("id",user.id).maybeSingle();
+          if(result.error)throw result.error;
+          profile=result.data;
+          if(!profile||normalizeUsername(profile.display_name)!==usernameKey){
+            await sbClient.auth.signOut();user=null;profile=null;forgetIdentitySession(name);
+          }
+        }else{
+          await sbClient.auth.signOut();user=null;profile=null;forgetIdentitySession(name);
+        }
+      }
+    }
+    if(!user){
+      const {data,error}=await sbClient.auth.signInAnonymously({options:{data:{display_name:name}}});
+      if(error)throw error;
+      user=data.user;
+    }
+    if(!profile){
+      const lookup=await sbClient.from("profiles").select("id,display_name").eq("id",user.id).maybeSingle();
+      if(lookup.error)throw lookup.error;
+      profile=lookup.data;
+    }
+    if(!profile){
+      const {data:created,error:createError}=await sbClient.from("profiles").insert({id:user.id,display_name:name}).select("id,display_name").single();
+      if(createError){
+        if(createError.code==="23505")throw new Error("This username already has an account on another browser or device. Return to the browser where you first used it, or choose a different username. Username-only accounts cannot be recovered across devices.");
+        throw createError;
+      }
+      profile=created;
+    }
+    if(normalizeUsername(profile.display_name)!==usernameKey){
+      throw new Error("This browser session belongs to "+profile.display_name+". Please sign out and enter that name.");
+    }
+    const currentSession=await sbClient.auth.getSession();
+    if(currentSession.data.session)saveIdentitySession(profile.display_name,currentSession.data.session);
     await enterWorkspace(user,profile);
   }catch(error){
-    console.error(error);$("#authError").textContent=error.message.includes("anonymous")||error.message.includes("Anonymous")?"Anonymous sign-in is not enabled yet. Enable it in Supabase Authentication → Sign In / Providers → Anonymous.":error.message;
-    if(currentUser&&error.message.includes("already in use")){await sbClient.auth.signOut();currentUser=null;}
+    console.error(error);
+    $("#authError").textContent=error.message.includes("anonymous")||error.message.includes("Anonymous")
+      ?"Anonymous sign-in is not enabled yet. Enable it in Supabase Authentication → Sign In / Providers → Anonymous."
+      :error.message;
+    const {data}=await sbClient.auth.getSession();
+    if(data.session){
+      const lookup=await sbClient.from("profiles").select("display_name").eq("id",data.session.user.id).maybeSingle();
+      if(lookup.data?.display_name)saveIdentitySession(lookup.data.display_name,data.session);
+    }
   }finally{button.disabled=false;button.textContent="Continue";}
 });
 
@@ -340,6 +408,6 @@ $("#clearActivityFilter").addEventListener("click",()=>{selectedTaskActivity="Al
 $("#reportButton").addEventListener("click",openIssue);$("#sidebarReport").addEventListener("click",openIssue);
 $("#topNotifications").addEventListener("click",()=>goTo("notifications"));
 $("#markReadButton").addEventListener("click",()=>{state.notifications.forEach(item=>item.read=true);persist();renderNotifications();renderNavCounts();toast("Notifications marked as read.");});
-$("#signOutButton").addEventListener("click",async()=>{await sbClient.auth.signOut();currentUser=null;currentProfile=null;location.hash="";showAuthGate();});
+$("#signOutButton").addEventListener("click",async()=>{const {data}=await sbClient.auth.getSession();if(currentProfile&&data.session)saveIdentitySession(currentProfile.display_name,data.session);await sbClient.auth.signOut();currentUser=null;currentProfile=null;location.hash="";showAuthGate();});
 document.querySelectorAll("[data-close]").forEach(button=>button.addEventListener("click",()=>$("#"+button.dataset.close).close()));
 initialize();
