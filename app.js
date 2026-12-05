@@ -109,7 +109,7 @@ async function loadCloudState(){
   for(const result of [taskRes,subRes,issueRes,noticeRes,progressRes,profileRes])if(result.error)throw result.error;
   profileNames=Object.fromEntries((profileRes.data||[]).map(p=>[p.id,p.display_name]));
   const progressByTask=Object.fromEntries((progressRes.data||[]).map(row=>[row.task_id,row]));
-  state.tasks=(taskRes.data||[]).map(row=>{const progress=progressByTask[row.id];return {id:row.id,activityId:row.activity_id,title:row.title,note:row.note,due:row.due,priority:row.priority,status:progress?.status||row.status,detail:row.detail,checklist:progress?.checklist||row.checklist||[]};});
+  state.tasks=(taskRes.data||[]).map(row=>{const progress=progressByTask[row.id];return {id:row.id,activityId:row.activity_id,title:row.title,note:row.note,due:row.due,priority:row.priority,status:progress?.status==="Submitted"?"Completed":(progress?.status||"Assigned"),detail:row.detail,checklist:progress?.checklist||row.checklist||[]};});
   state.submissions=(subRes.data||[]).map(row=>({id:row.legacy_id||row.id,user_id:row.user_id,taskId:row.task_id,taskTitle:row.task_title,note:row.note,evidenceName:row.evidence_name,submittedAt:row.submitted_at,status:row.status}));
   state.issues=(issueRes.data||[]).map(row=>({id:row.legacy_id||row.id,user_id:row.user_id,taskId:row.task_id,taskTitle:row.task_title,type:row.type,message:row.message,createdAt:row.created_at,status:row.status}));
   state.notifications=(noticeRes.data||[]).map(row=>({id:row.legacy_id||row.id,title:row.title,message:row.message,time:formatDate(row.created_at),createdAt:row.created_at,read:row.read}));
@@ -240,86 +240,85 @@ function renderTasks(){
   $("#taskList").innerHTML=filtered.map(task=>`<article class="task-row"><span class="task-mark ${task.status==="Completed"?"done":""}">${task.status==="Completed"?"✓":task.status==="Blocked"?"!":"↗"}</span><div><div class="task-title">${esc(task.title)}</div><div class="task-note">${esc(activityById(task.activityId)?.title)} · ${esc(task.note)}</div></div><span class="task-due">◷ ${formatDate(task.due)}</span><span class="priority priority-${task.priority.toLowerCase()}">${task.priority}</span><span class="status-pill status-${statusClass(task.status)}">${esc(task.status)}</span><button class="task-open" data-task-open="${task.id}">View ↗</button></article>`).join("");
   $("#taskEmpty").hidden=filtered.length>0;
 }
-function openTask(id){
-  const task=state.tasks.find(item=>item.id===id);if(!task)return;activeTaskId=id;
-  $("#taskModalTitle").textContent=task.title;$("#taskModalDescription").textContent=task.detail;
-  $("#taskStatus").value=task.status;$("#taskDeadline").textContent="Due "+formatDate(task.due);$("#taskPriority").textContent=task.priority+" priority";
-  $("#taskStatusBadge").className=`status-pill status-${statusClass(task.status)}`;$("#taskStatusBadge").textContent=task.status;
-  $("#taskChecklist").innerHTML=task.checklist.map((item,index)=>`<label class="check-item"><input type="checkbox" data-check="${index}" ${item[1]?"checked":""}><span>${esc(item[0])}</span></label>`).join("");
-  $("#taskDialog").showModal();
+function updateTaskStatusBadge(task){
+  $("#taskStatusBadge").className=`status-pill status-${statusClass(task.status)}`;
+  $("#taskStatusBadge").textContent=task.status;
 }
-
-$("#taskForm").addEventListener("submit",event=>{
-  event.preventDefault();
-
-  const task=state.tasks.find(item=>item.id===activeTaskId);
-  if(!task)return;
-
-  const previous=task.status;
-  const selectedStatus=$("#taskStatus").value;
-
-  // Save checklist progress
+function readTaskChecklist(task){
   document.querySelectorAll("#taskChecklist [data-check]").forEach(input=>{
     task.checklist[Number(input.dataset.check)][1]=input.checked;
   });
-
-  if(selectedStatus==="Submitted"){
-
-    // Create a submission record
-    const alreadySubmitted=state.submissions.some(
-      item=>item.taskId===task.id && item.user_id===currentUser.id
-    );
-
-    if(!alreadySubmitted){
-      const completedItems=task.checklist
-        .filter(item=>item[1])
-        .map(item=>item[0]);
-
-      const note=completedItems.length
-        ? "Completed: "+completedItems.join("; ")
-        : task.note;
-
-      state.submissions.unshift({
-        id:"S"+Date.now(),
-        user_id:currentUser.id,
-        taskId:task.id,
-        taskTitle:task.title,
-        note:note,
-        evidenceName:"",
-        submittedAt:new Date().toISOString(),
-        status:"Submitted"
-      });
-    }
-
-    // Submission means the task is completed
-    task.status="Completed";
-
-    addNotice(
-      "Task completed and submitted",
-      `${task.title} has been completed and sent to the activity creator.`
-    );
-
-  }else{
-
-    task.status=selectedStatus;
-
-    if(previous!==task.status){
-      addNotice(
-        "Task status updated",
-        `${task.title} is now ${task.status}.`
-      );
-    }
+}
+function openTask(id){
+  const task=state.tasks.find(item=>item.id===id);
+  if(!task)return;
+  activeTaskId=id;
+  // Opening an assigned task starts work; progress is then saved per collaborator.
+  if(task.status==="Assigned"){
+    task.status="In progress";
+    persist();
   }
-
+  $("#taskModalTitle").textContent=task.title;
+  $("#taskModalDescription").textContent=task.detail;
+  $("#taskDeadline").textContent="Due "+formatDate(task.due);
+  $("#taskPriority").textContent=task.priority+" priority";
+  updateTaskStatusBadge(task);
+  const isCompleted=task.status==="Completed";
+  $("#taskChecklist").innerHTML=task.checklist.map((item,index)=>
+    `<label class="check-item"><input type="checkbox" data-check="${index}" ${item[1]?"checked":""} ${isCompleted?"disabled":""}><span>${esc(item[0])}</span></label>`
+  ).join("");
+  $("#taskWorkflowNote").textContent=isCompleted
+    ?"This task has been completed and submitted."
+    :task.status==="Blocked"
+      ?"This task is blocked. Resolve the issue before continuing."
+      :"Tick off each item as you work. Save your progress and return later, or submit when everything is complete.";
+  $("#saveTaskProgress").hidden=isCompleted;
+  $("#submitTaskCompletion").hidden=isCompleted;
+  $("#taskDialog").showModal();
+}
+function closeTaskDialog(){
+  $("#taskDialog").close();
+}
+$("#saveTaskProgress").addEventListener("click",()=>{
+  const task=state.tasks.find(item=>item.id===activeTaskId);
+  if(!task)return;
+  readTaskChecklist(task);
+  if(task.status==="Assigned")task.status="In progress";
+  updateTaskStatusBadge(task);
   persist();
   $("#taskDialog").close();
   render();
-
-  toast(
-    selectedStatus==="Submitted"
-      ? "Your work has been submitted."
-      : "Your task update has been saved."
-  );
+  toast("Progress saved. You can continue later.");
+});
+$("#submitTaskCompletion").addEventListener("click",()=>{
+  const task=state.tasks.find(item=>item.id===activeTaskId);
+  if(!task)return;
+  readTaskChecklist(task);
+  const allDone=task.checklist.length>0&&task.checklist.every(item=>item[1]);
+  if(!allDone){
+    toast("Complete every checklist item before submitting.");
+    return;
+  }
+  const alreadySubmitted=state.submissions.some(item=>item.taskId===task.id&&item.user_id===currentUser.id);
+  if(!alreadySubmitted){
+    const completedItems=task.checklist.map(item=>item[0]);
+    state.submissions.unshift({
+      id:"S"+Date.now(),
+      user_id:currentUser.id,
+      taskId:task.id,
+      taskTitle:task.title,
+      note:"Completed: "+completedItems.join("; "),
+      evidenceName:"",
+      submittedAt:new Date().toISOString(),
+      status:"Completed"
+    });
+  }
+  task.status="Completed";
+  addNotice("Task completed",`${task.title} has been completed and submitted.`);
+  persist();
+  $("#taskDialog").close();
+  render();
+  toast("Task completed and submitted.");
 });
 function fillTaskOptions(selector,includeSubmitted=false,includeAll=false){
   const options=state.tasks.filter(task=>
