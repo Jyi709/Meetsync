@@ -240,6 +240,7 @@ $("#taskForm").addEventListener("submit",event=>{
 
       state.submissions.unshift({
         id:"S"+Date.now(),
+        user_id:currentUser.id,
         taskId:task.id,
         taskTitle:task.title,
         note:note,
@@ -298,7 +299,7 @@ function openIssue(){
 }
 $("#issueForm").addEventListener("submit",event=>{
   event.preventDefault();const task=state.tasks.find(item=>item.id===$("#issueTask").value),message=$("#issueText").value.trim();if(!task||!message)return;
-  state.issues.unshift({id:"I"+Date.now(),taskId:task.id,taskTitle:task.title,type:$("#issueType").value,message,createdAt:new Date().toISOString(),status:"Under review"});
+  state.issues.unshift({id:"I"+Date.now(),user_id:currentUser.id,taskId:task.id,taskTitle:task.title,type:$("#issueType").value,message,createdAt:new Date().toISOString(),status:"Under review"});
   task.status="Blocked";addNotice("Issue report sent",`Your report about ${task.title} has been recorded.`);
   persist();$("#issueDialog").close();render();toast("Issue report recorded.");
 });
