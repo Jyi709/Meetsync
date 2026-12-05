@@ -83,7 +83,7 @@ async function persist(){
 }
 function toast(message){const el=$("#toast");el.textContent=message;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),2500);}
 function formatDate(value){const date=new Date(value);return Number.isNaN(date.getTime())?value:date.toLocaleString("en-GB",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"});}
-function addNotice(title,message){state.notifications.unshift({id:"N"+Date.now(),title,message,time:"Just now",read:false});}
+function addNotice(title,message){state.notifications.unshift({id:"N"+Date.now(),title,message,time:"Just now",createdAt:new Date().toISOString(),read:false});}
 
 function showAuthGate(message=""){ $("#authGate").hidden=false; $("#appShell").hidden=true; $("#authError").textContent=message; }
 function hideAuthGate(){ $("#authGate").hidden=true; $("#appShell").hidden=false; }
@@ -317,7 +317,7 @@ $("#evidenceFile").addEventListener("change",event=>{
 });
 $("#submissionForm").addEventListener("submit",event=>{
   event.preventDefault();const task=state.tasks.find(item=>item.id===$("#submissionTask").value),note=$("#submissionNote").value.trim();if(!task||!note)return;
-  state.submissions.unshift({id:"S"+Date.now(),taskId:task.id,taskTitle:task.title,note,evidenceName:pendingEvidence?.name||"",submittedAt:new Date().toISOString(),status:"Submitted"});
+  state.submissions.unshift({id:"S"+Date.now(),user_id:currentUser.id,taskId:task.id,taskTitle:task.title,note,evidenceName:pendingEvidence?.name||"",submittedAt:new Date().toISOString(),status:"Submitted"});
   task.status="Submitted";addNotice("Task submitted",`Your update for ${task.title} has been recorded.`);
   persist();$("#submissionDialog").close();render();toast("Your submission has been saved.");
 });
