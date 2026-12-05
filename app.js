@@ -1,7 +1,7 @@
 /* MeetSync · shared experiment workspace */
-const SUPABASE_URL = "https://azfbzhftqyomkywrdnlt.supabase.co";
+const SUPABASE_URL = "https://azfbzhftqyomkywrdnlt.sbClient.co";
 const SUPABASE_KEY = "sb_publishable_vGmxv-ygatU03buivwC3NA_zZOiLKx1";
-const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const sbClient = window.sbClient.createClient(SUPABASE_URL, SUPABASE_KEY);
 const STORAGE_KEY = "meetsync_v2_workspace";
 
 const activities = [
@@ -57,23 +57,23 @@ async function persist(){
   if(!currentUser)return;
   try{
     const progressRows=state.tasks.map(task=>({user_id:currentUser.id,task_id:task.id,status:task.status,checklist:task.checklist,updated_at:new Date().toISOString()}));
-    const progressResult=await supabase.from("task_progress").upsert(progressRows,{onConflict:"user_id,task_id"});
+    const progressResult=await sbClient.from("task_progress").upsert(progressRows,{onConflict:"user_id,task_id"});
     if(progressResult.error)throw progressResult.error;
     const newSubmissions=state.submissions.filter(item=>!syncedSubmissionIds.has(item.id));
     if(newSubmissions.length){
       const rows=newSubmissions.map(item=>({legacy_id:item.id,user_id:currentUser.id,task_id:item.taskId,task_title:item.taskTitle,note:item.note,evidence_name:item.evidenceName||"",submitted_at:item.submittedAt,status:item.status||"Submitted"}));
-      const result=await supabase.from("submissions").insert(rows);if(result.error)throw result.error;
+      const result=await sbClient.from("submissions").insert(rows);if(result.error)throw result.error;
       newSubmissions.forEach(item=>syncedSubmissionIds.add(item.id));
     }
     const newIssues=state.issues.filter(item=>!syncedIssueIds.has(item.id));
     if(newIssues.length){
       const rows=newIssues.map(item=>({legacy_id:item.id,user_id:currentUser.id,task_id:item.taskId,task_title:item.taskTitle,type:item.type,message:item.message,created_at:item.createdAt,status:item.status||"Under review"}));
-      const result=await supabase.from("issues").insert(rows);if(result.error)throw result.error;
+      const result=await sbClient.from("issues").insert(rows);if(result.error)throw result.error;
       newIssues.forEach(item=>syncedIssueIds.add(item.id));
     }
     if(state.notifications.length){
       const rows=state.notifications.map(item=>({legacy_id:item.id,user_id:currentUser.id,title:item.title,message:item.message,created_at:item.createdAt||new Date().toISOString(),read:!!item.read}));
-      const result=await supabase.from("notifications").upsert(rows,{onConflict:"user_id,legacy_id"});if(result.error)throw result.error;
+      const result=await sbClient.from("notifications").upsert(rows,{onConflict:"user_id,legacy_id"});if(result.error)throw result.error;
     }
   }catch(error){console.error("Cloud save failed:",error);toast("Cloud save failed. Please try again.");}
 }
@@ -94,17 +94,17 @@ async function migrateLegacyData(){
   if(!legacy)return;
   const oldSubs=Array.isArray(legacy.submissions)?legacy.submissions:[];
   const oldIssues=Array.isArray(legacy.issues)?legacy.issues:[];
-  if(oldSubs.length){const rows=oldSubs.map(item=>({legacy_id:"legacy-"+item.id,user_id:currentUser.id,task_id:item.taskId,task_title:item.taskTitle||"Archived task",note:item.note||"",evidence_name:item.evidenceName||"",submitted_at:item.submittedAt||new Date().toISOString(),status:item.status||"Submitted"}));const {error}=await supabase.from("submissions").upsert(rows,{onConflict:"legacy_id",ignoreDuplicates:true});if(error)console.warn("Legacy submissions were not migrated:",error);}
-  if(oldIssues.length){const rows=oldIssues.filter(item=>item.taskId).map(item=>({legacy_id:"legacy-"+item.id,user_id:currentUser.id,task_id:item.taskId,task_title:item.taskTitle||"Archived task",type:item.type||"Other",message:item.message||"",created_at:item.createdAt||new Date().toISOString(),status:item.status||"Under review"}));if(rows.length){const {error}=await supabase.from("issues").upsert(rows,{onConflict:"legacy_id",ignoreDuplicates:true});if(error)console.warn("Legacy issues were not migrated:",error);}}
+  if(oldSubs.length){const rows=oldSubs.map(item=>({legacy_id:"legacy-"+item.id,user_id:currentUser.id,task_id:item.taskId,task_title:item.taskTitle||"Archived task",note:item.note||"",evidence_name:item.evidenceName||"",submitted_at:item.submittedAt||new Date().toISOString(),status:item.status||"Submitted"}));const {error}=await sbClient.from("submissions").upsert(rows,{onConflict:"legacy_id",ignoreDuplicates:true});if(error)console.warn("Legacy submissions were not migrated:",error);}
+  if(oldIssues.length){const rows=oldIssues.filter(item=>item.taskId).map(item=>({legacy_id:"legacy-"+item.id,user_id:currentUser.id,task_id:item.taskId,task_title:item.taskTitle||"Archived task",type:item.type||"Other",message:item.message||"",created_at:item.createdAt||new Date().toISOString(),status:item.status||"Under review"}));if(rows.length){const {error}=await sbClient.from("issues").upsert(rows,{onConflict:"legacy_id",ignoreDuplicates:true});if(error)console.warn("Legacy issues were not migrated:",error);}}
 }
 async function loadCloudState(){
   const [taskRes,subRes,issueRes,noticeRes,progressRes,profileRes]=await Promise.all([
-    supabase.from("tasks").select("*").order("id"),
-    supabase.from("submissions").select("*").order("submitted_at",{ascending:false}),
-    supabase.from("issues").select("*").order("created_at",{ascending:false}),
-    supabase.from("notifications").select("*").eq("user_id",currentUser.id).order("created_at",{ascending:false}),
-    supabase.from("task_progress").select("task_id,status,checklist").eq("user_id",currentUser.id),
-    supabase.from("profiles").select("id,display_name")
+    sbClient.from("tasks").select("*").order("id"),
+    sbClient.from("submissions").select("*").order("submitted_at",{ascending:false}),
+    sbClient.from("issues").select("*").order("created_at",{ascending:false}),
+    sbClient.from("notifications").select("*").eq("user_id",currentUser.id).order("created_at",{ascending:false}),
+    sbClient.from("task_progress").select("task_id,status,checklist").eq("user_id",currentUser.id),
+    sbClient.from("profiles").select("id,display_name")
   ]);
   for(const result of [taskRes,subRes,issueRes,noticeRes,progressRes,profileRes])if(result.error)throw result.error;
   profileNames=Object.fromEntries((profileRes.data||[]).map(p=>[p.id,p.display_name]));
@@ -122,10 +122,10 @@ async function enterWorkspace(user,profile){
   const hash=location.hash.replace("#","");if(hash&&document.getElementById(hash+"Page"))setPage(hash);
 }
 async function initialize(){
-  showAuthGate();const {data,error}=await supabase.auth.getSession();
+  showAuthGate();const {data,error}=await sbClient.auth.getSession();
   if(error){showAuthGate(error.message);return;}if(!data.session)return;
   currentUser=data.session.user;
-  const {data:profile,error:profileError}=await supabase.from("profiles").select("id,display_name").eq("id",currentUser.id).maybeSingle();
+  const {data:profile,error:profileError}=await sbClient.from("profiles").select("id,display_name").eq("id",currentUser.id).maybeSingle();
   if(profileError){showAuthGate(profileError.message);return;}
   if(profile){try{await enterWorkspace(currentUser,profile);}catch(err){showAuthGate("Unable to load workspace: "+err.message);}}
 }
@@ -134,16 +134,16 @@ $("#identityForm").addEventListener("submit",async event=>{
   if(name.length<2||name.length>40){$("#authError").textContent="Use a name between 2 and 40 characters.";return;}
   const button=$("#identityContinue");button.disabled=true;button.textContent="Connecting…";$("#authError").textContent="";
   try{
-    let user=currentUser;const {data:sessionData}=await supabase.auth.getSession();
+    let user=currentUser;const {data:sessionData}=await sbClient.auth.getSession();
     if(sessionData.session)user=sessionData.session.user;
-    else{const {data,error}=await supabase.auth.signInAnonymously({options:{data:{display_name:name}}});if(error)throw error;user=data.user;}
+    else{const {data,error}=await sbClient.auth.signInAnonymously({options:{data:{display_name:name}}});if(error)throw error;user=data.user;}
     currentUser=user;
-    let {data:profile,error:profileError}=await supabase.from("profiles").select("id,display_name").eq("id",user.id).maybeSingle();if(profileError)throw profileError;
-    if(!profile){const {data:created,error:createError}=await supabase.from("profiles").insert({id:user.id,display_name:name}).select("id,display_name").single();if(createError){if(createError.code==="23505")throw new Error("This username is already in use. Choose a different name.");throw createError;}profile=created;}
+    let {data:profile,error:profileError}=await sbClient.from("profiles").select("id,display_name").eq("id",user.id).maybeSingle();if(profileError)throw profileError;
+    if(!profile){const {data:created,error:createError}=await sbClient.from("profiles").insert({id:user.id,display_name:name}).select("id,display_name").single();if(createError){if(createError.code==="23505")throw new Error("This username is already in use. Choose a different name.");throw createError;}profile=created;}
     await enterWorkspace(user,profile);
   }catch(error){
     console.error(error);$("#authError").textContent=error.message.includes("anonymous")||error.message.includes("Anonymous")?"Anonymous sign-in is not enabled yet. Enable it in Supabase Authentication → Sign In / Providers → Anonymous.":error.message;
-    if(currentUser&&error.message.includes("already in use")){await supabase.auth.signOut();currentUser=null;}
+    if(currentUser&&error.message.includes("already in use")){await sbClient.auth.signOut();currentUser=null;}
   }finally{button.disabled=false;button.textContent="Continue";}
 });
 
@@ -340,6 +340,6 @@ $("#clearActivityFilter").addEventListener("click",()=>{selectedTaskActivity="Al
 $("#reportButton").addEventListener("click",openIssue);$("#sidebarReport").addEventListener("click",openIssue);
 $("#topNotifications").addEventListener("click",()=>goTo("notifications"));
 $("#markReadButton").addEventListener("click",()=>{state.notifications.forEach(item=>item.read=true);persist();renderNotifications();renderNavCounts();toast("Notifications marked as read.");});
-$("#signOutButton").addEventListener("click",async()=>{await supabase.auth.signOut();currentUser=null;currentProfile=null;location.hash="";showAuthGate();});
+$("#signOutButton").addEventListener("click",async()=>{await sbClient.auth.signOut();currentUser=null;currentProfile=null;location.hash="";showAuthGate();});
 document.querySelectorAll("[data-close]").forEach(button=>button.addEventListener("click",()=>$("#"+button.dataset.close).close()));
 initialize();
