@@ -11,7 +11,8 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<div class="app-shell">
+<div class="auth-gate" id="authGate" hidden><form class="auth-card" id="identityForm"><div class="auth-mark">M</div><div class="auth-brand">MeetSync<span>.</span></div><h1>Welcome to MeetSync</h1><p>Enter your name to continue.</p><label for="identityName">Your name</label><input id="identityName" maxlength="40" minlength="2" autocomplete="name" placeholder="e.g. Yi Jin" required><button class="button button-dark" id="identityContinue" type="submit">Continue</button><div class="auth-error" id="authError" role="alert"></div></form></div>
+<div class="app-shell" id="appShell" hidden>
   <aside class="sidebar">
     <a class="brand" href="#dashboard"><span class="brand-mark">M</span><span>MeetSync<span class="brand-dot">.</span></span></a>
     <p class="sidebar-label">CO-ORGANISER SPACE</p>
@@ -31,9 +32,9 @@
         <button class="link-button" id="sidebarReport">Report an issue ↗</button>
       </div>
       <div class="user-profile">
-        <div class="avatar avatar-lilac">YJ</div>
-        <div><strong>Yi Jin</strong><small>Co-organiser</small></div>
-        <button class="profile-menu" id="finishTestButton" type="button" title="Finish test and reset">···</button>
+        <div class="avatar avatar-lilac" id="currentAvatar">U</div>
+        <div><strong id="currentUserName">Collaborator</strong><small>Collaborator</small></div>
+        <button class="profile-menu" id="signOutButton" type="button" title="Switch user">↪</button>
       </div>
     </div>
   </aside>
@@ -44,7 +45,7 @@
       <div class="topbar-right">
         <span class="today-label" id="todayLabel">YOUR CAMPUS WORKSPACE</span>
         <button class="notification-button" id="topNotifications" aria-label="Open notifications">♧<i></i></button>
-        <div class="avatar avatar-lilac avatar-small">YJ</div>
+        <div class="avatar avatar-lilac avatar-small" id="topAvatar">U</div>
       </div>
     </header>
 
@@ -52,7 +53,7 @@
       <div class="welcome">
         <div>
           <p class="eyebrow"><span class="eyebrow-dot"></span> YOUR EXECUTION WORKSPACE</p>
-          <h1>Good afternoon, Yi Jin<span class="heading-spark">✳</span></h1>
+          <h1><span id="welcomeGreeting">Good afternoon, </span><span id="welcomeName">Collaborator</span><span class="heading-spark">✳</span></h1>
         </div>
         <div class="creator-mini">
           <div class="avatar avatar-peach">E</div>
@@ -181,6 +182,7 @@
   </form>
 </dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.min.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
