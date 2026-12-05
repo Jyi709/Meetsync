@@ -149,14 +149,13 @@
     <div class="modal-meta"><span id="taskStatusBadge" class="status-pill"></span><span id="taskDeadline"></span><span id="taskPriority"></span></div>
     <p id="taskModalDescription" class="modal-description"></p>
     <div class="read-only-callout">⌑ <span>Activity arrangements are confirmed by the creator. Please follow the instructions below.</span></div>
-    <label class="field-label">Execution checklist</label><div id="taskChecklist" class="checklist"></div>
-    <label class="field-label" for="taskStatus">Update task status</label><select id="taskStatus">
-  <option>Assigned</option>
-  <option>In progress</option>
-  <option>Blocked</option>
-  <option>Submitted</option>
-</select>
-    <div class="modal-actions"><button type="button" class="button button-light" data-close="taskDialog">Cancel</button><button type="submit" class="button button-dark">Save update</button></div>
+    <label class="field-label">To-do list</label><div id="taskChecklist" class="checklist"></div>
+    <p id="taskWorkflowNote" class="task-workflow-note"></p>
+    <div class="modal-actions task-workflow-actions">
+      <button type="button" class="button button-light" data-close="taskDialog">Close</button>
+      <button type="button" class="button button-light" id="saveTaskProgress">Save progress</button>
+      <button type="button" class="button button-dark" id="submitTaskCompletion">Submit task</button>
+    </div>
   </form>
 </dialog>
 
