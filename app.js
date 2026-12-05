@@ -46,7 +46,7 @@ function freshState(){return {tasks:structuredClone(starterTasks),submissions:[]
 ]};}
 function loadState(){try{const saved=localStorage.getItem(STORAGE_KEY);if(saved){const parsed=JSON.parse(saved);if(parsed.tasks&&parsed.notifications)return parsed;}}catch(e){console.warn("Saved data could not be loaded.",e);}return freshState();}
 let state=freshState(), selectedActivityId="dinner", activeTaskId=null, selectedTaskActivity="All", pendingEvidence=null, toastTimer=null;
-let currentUser=null, currentProfile=null, profileNames={};
+let currentUser=null, currentProfile=null;
 const syncedSubmissionIds=new Set(), syncedIssueIds=new Set();
 
 const $ = selector => document.querySelector(selector);
@@ -101,13 +101,13 @@ async function loadCloudState(){
   const [taskRes,subRes,issueRes,noticeRes,progressRes,profileRes]=await Promise.all([
     sbClient.from("tasks").select("*").order("id"),
     sbClient.from("submissions").select("*").eq("user_id",currentUser.id).order("submitted_at",{ascending:false}),
-    sbClient.from("issues").select("*").order("created_at",{ascending:false}),
+    sbClient.from("issues").select("*").eq("user_id",currentUser.id).order("created_at",{ascending:false}),
     sbClient.from("notifications").select("*").eq("user_id",currentUser.id).order("created_at",{ascending:false}),
     sbClient.from("task_progress").select("task_id,status,checklist").eq("user_id",currentUser.id),
-    sbClient.from("profiles").select("id,display_name")
+    sbClient.from("profiles").select("id,display_name").eq("id",currentUser.id)
   ]);
   for(const result of [taskRes,subRes,issueRes,noticeRes,progressRes,profileRes])if(result.error)throw result.error;
-  profileNames=Object.fromEntries((profileRes.data||[]).map(p=>[p.id,p.display_name]));
+
   const progressByTask=Object.fromEntries((progressRes.data||[]).map(row=>[row.task_id,row]));
   state.tasks=(taskRes.data||[]).map(row=>{const progress=progressByTask[row.id];return {id:row.id,activityId:row.activity_id,title:row.title,note:row.note,due:row.due,priority:row.priority,status:progress?.status==="Submitted"?"Completed":(progress?.status||"Not started"),detail:row.detail,checklist:progress?.checklist||(starterTasks.find(item=>item.id===row.id)?.checklist||[]).map(item=>[item[0],false])};});
   state.submissions=(subRes.data||[]).map(row=>({id:row.legacy_id||row.id,user_id:row.user_id,taskId:row.task_id,taskTitle:row.task_title,note:row.note,evidenceName:row.evidence_name,submittedAt:row.submitted_at,status:row.status}));
@@ -360,7 +360,7 @@ function renderSubmissions(){
   $("#submissionList").innerHTML=mySubmissions.length?mySubmissions.map(item=>`<article class="record-item"><div class="record-icon">↥</div><div class="record-body"><strong>${esc(item.taskTitle)}</strong><p>${esc(item.note)}</p><small>${formatDate(item.submittedAt)} · ${item.evidenceName?"Attachment: "+esc(item.evidenceName):"No attachment"}</small></div><span class="status-pill status-submitted">Submitted</span></article>`).join(""):'<div class="empty-inline">No submissions yet. Completed work will appear here.</div>';
 }
 function renderIssues(){
-  $("#issueList").innerHTML=state.issues.length?state.issues.map(item=>`<article class="record-item"><div class="record-icon">⚑</div><div class="record-body"><strong>${esc(item.taskTitle)} · ${esc(item.type)}</strong><p>${esc(item.message)}</p><small>${esc(profileNames[item.user_id]||"Collaborator")} · ${formatDate(item.createdAt)}</small></div><span class="status-pill status-blocked">${esc(item.status)}</span></article>`).join(""):'<div class="empty-inline">No issues reported. If something blocks your work, you can let the creator know here.</div>';
+  $("#issueList").innerHTML=state.issues.length?state.issues.map(item=>`<article class="record-item"><div class="record-icon">⚑</div><div class="record-body"><strong>${esc(item.taskTitle)} · ${esc(item.type)}</strong><p>${esc(item.message)}</p><small>${formatDate(item.createdAt)}</small></div><span class="status-pill status-blocked">${esc(item.status)}</span></article>`).join(""):'<div class="empty-inline">No issues reported. If something blocks your work, you can let the creator know here.</div>';
 }
 function renderNotifications(){
   $("#notificationList").innerHTML=state.notifications.length?state.notifications.map(item=>`<article class="record-item ${item.read?"record-read":""}"><div class="record-icon">♧</div><div class="record-body"><strong>${esc(item.title)}</strong><p>${esc(item.message)}</p><small>${esc(item.time)}</small></div><span class="${item.read?"read-label":"unread-label"}">${item.read?"Read":"New"}</span></article>`).join("") :`<div class="empty-inline">You're all caught up.</div>`;
