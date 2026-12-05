@@ -257,3 +257,10 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .auth-card .button{margin-top:4px}
 .auth-error{min-height:16px;color:#b65f50;font-size:11px;line-height:1.4}
 #appShell[hidden],#authGate[hidden]{display:none}
+
+.task-workflow-note{font-size:12px;line-height:1.55;color:var(--muted);margin:4px 0 0}
+.task-workflow-actions{flex-wrap:wrap}
+.task-workflow-actions button[hidden]{display:none}
+#taskChecklist .check-item{padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+#taskChecklist .check-item:has(input:checked){background:var(--surface-soft,#f7f7fa)}
+#taskChecklist .check-item input{width:15px;height:15px;flex:0 0 auto}
