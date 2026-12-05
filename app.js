@@ -1,7 +1,7 @@
 /* MeetSync · shared experiment workspace */
 const SUPABASE_URL = "https://azfbzhftqyomkywrdnlt.sbClient.co";
 const SUPABASE_KEY = "sb_publishable_vGmxv-ygatU03buivwC3NA_zZOiLKx1";
-const sbClient = window.sbClient.createClient(SUPABASE_URL, SUPABASE_KEY);
+const sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const STORAGE_KEY = "meetsync_v2_workspace";
 
 const activities = [
