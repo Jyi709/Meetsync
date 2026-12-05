@@ -129,14 +129,19 @@ async function initialize(){
   if(profileError){showAuthGate(profileError.message);return;}
   if(profile){try{await enterWorkspace(currentUser,profile);}catch(err){showAuthGate("Unable to load workspace: "+err.message);}}
 }
+function normalizeUsername(name){return String(name||"").trim().toLocaleLowerCase();}
 $("#identityForm").addEventListener("submit",async event=>{
   event.preventDefault();
   const name=$("#identityName").value.trim();
   const usernameKey=normalizeUsername(name);
   if(name.length<2||name.length>40){$("#authError").textContent="Use a name between 2 and 40 characters.";return;}
-  const button=$("#identityContinue");button.disabled=true;button.textContent="Connecting…";$("#authError").textContent="";
+  const button=$("#identityContinue");
+  button.disabled=true;
+  button.textContent="Connecting…";
+  $("#authError").textContent="";
   try{
-    let user=null,profile=null;
+    let user=null;
+    let profile=null;
     const {data:sessionData,error:sessionError}=await sbClient.auth.getSession();
     if(sessionError)throw sessionError;
     if(sessionData.session){
@@ -147,9 +152,7 @@ $("#identityForm").addEventListener("submit",async event=>{
       if(profile&&normalizeUsername(profile.display_name)!==usernameKey){
         throw new Error("This browser is currently linked to "+profile.display_name+". Enter that name to continue. To use another collaborator on the same computer, open MeetSync in a separate browser profile.");
       }
-    }
-    if(!user){
-      if(!user){
+    }else{
       const {data,error}=await sbClient.auth.signInAnonymously({options:{data:{display_name:name}}});
       if(error)throw error;
       user=data.user;
@@ -162,13 +165,13 @@ $("#identityForm").addEventListener("submit",async event=>{
     if(!profile){
       const {data:created,error:createError}=await sbClient.from("profiles").insert({id:user.id,display_name:name}).select("id,display_name").single();
       if(createError){
-        if(createError.code==="23505")throw new Error("This username already has an account on another browser or device. Return to the browser where you first used it, or choose a different username. Username-only accounts cannot be recovered across devices.");
+        if(createError.code==="23505")throw new Error("This username already has an account on another browser or device. Username-only accounts cannot be recovered on a different device. Use the original browser or choose another username.");
         throw createError;
       }
       profile=created;
     }
     if(normalizeUsername(profile.display_name)!==usernameKey){
-      throw new Error("This browser session belongs to "+profile.display_name+". Please sign out and enter that name.");
+      throw new Error("This browser is currently linked to "+profile.display_name+". Enter that name to continue.");
     }
     await enterWorkspace(user,profile);
   }catch(error){
@@ -176,7 +179,10 @@ $("#identityForm").addEventListener("submit",async event=>{
     $("#authError").textContent=error.message.includes("anonymous")||error.message.includes("Anonymous")
       ?"Anonymous sign-in is not enabled yet. Enable it in Supabase Authentication → Sign In / Providers → Anonymous."
       :error.message;
-  }finally{button.disabled=false;button.textContent="Continue";}
+  }finally{
+    button.disabled=false;
+    button.textContent="Continue";
+  }
 });
 
 function setPage(name){document.querySelectorAll(".page-section").forEach(section=>section.classList.remove("active-page"));const page=$("#"+name+"Page");if(page)page.classList.add("active-page");document.querySelectorAll(".nav-link").forEach(link=>link.classList.toggle("active",link.dataset.page===name));$("#crumbPage").textContent=({dashboard:"Dashboard",activities:"My activities",activityDetail:"Activity details",tasks:"My tasks",submissions:"Submission History",issues:"Issue reports",notifications:"Notifications"})[name]||"Dashboard";window.scrollTo({top:0,behavior:"smooth"});}
