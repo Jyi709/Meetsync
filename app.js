@@ -47,7 +47,7 @@ function freshState(){return {tasks:structuredClone(starterTasks),submissions:[]
 function loadState(){try{const saved=localStorage.getItem(STORAGE_KEY);if(saved){const parsed=JSON.parse(saved);if(parsed.tasks&&parsed.notifications)return parsed;}}catch(e){console.warn("Saved data could not be loaded.",e);}return freshState();}
 let state=freshState(), selectedActivityId="dinner", activeTaskId=null, selectedTaskActivity="All", pendingEvidence=null, toastTimer=null;
 let currentUser=null, currentProfile=null, profileNames={};
-const syncedSubmissionIds=new Set(), syncedIssueIds=new Set(), taskSnapshot=new Map();
+const syncedSubmissionIds=new Set(), syncedIssueIds=new Set();
 
 const $ = selector => document.querySelector(selector);
 const esc = value => String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -56,13 +56,9 @@ const statusClass = status => status.toLowerCase().replaceAll(" ","-");
 async function persist(){
   if(!currentUser)return;
   try{
-    const taskRows=state.tasks.map(task=>({id:task.id,activity_id:task.activityId,title:task.title,note:task.note,due:task.due?new Date(task.due).toISOString():null,priority:task.priority,status:task.status,detail:task.detail,checklist:task.checklist,updated_by:currentUser.id,updated_at:new Date().toISOString()}));
-    const changedTaskRows=taskRows.filter(row=>taskSnapshot.get(row.id)!==JSON.stringify({activity_id:row.activity_id,title:row.title,note:row.note,due:row.due,priority:row.priority,status:row.status,detail:row.detail,checklist:row.checklist}));
-    if(changedTaskRows.length){
-      const taskResult=await supabase.from("tasks").upsert(changedTaskRows,{onConflict:"id"});
-      if(taskResult.error)throw taskResult.error;
-      changedTaskRows.forEach(row=>taskSnapshot.set(row.id,JSON.stringify({activity_id:row.activity_id,title:row.title,note:row.note,due:row.due,priority:row.priority,status:row.status,detail:row.detail,checklist:row.checklist})));
-    }
+    const progressRows=state.tasks.map(task=>({user_id:currentUser.id,task_id:task.id,status:task.status,checklist:task.checklist,updated_at:new Date().toISOString()}));
+    const progressResult=await supabase.from("task_progress").upsert(progressRows,{onConflict:"user_id,task_id"});
+    if(progressResult.error)throw progressResult.error;
     const newSubmissions=state.submissions.filter(item=>!syncedSubmissionIds.has(item.id));
     if(newSubmissions.length){
       const rows=newSubmissions.map(item=>({legacy_id:item.id,user_id:currentUser.id,task_id:item.taskId,task_title:item.taskTitle,note:item.note,evidence_name:item.evidenceName||"",submitted_at:item.submittedAt,status:item.status||"Submitted"}));
@@ -102,17 +98,18 @@ async function migrateLegacyData(){
   if(oldIssues.length){const rows=oldIssues.filter(item=>item.taskId).map(item=>({legacy_id:"legacy-"+item.id,user_id:currentUser.id,task_id:item.taskId,task_title:item.taskTitle||"Archived task",type:item.type||"Other",message:item.message||"",created_at:item.createdAt||new Date().toISOString(),status:item.status||"Under review"}));if(rows.length){const {error}=await supabase.from("issues").upsert(rows,{onConflict:"legacy_id",ignoreDuplicates:true});if(error)console.warn("Legacy issues were not migrated:",error);}}
 }
 async function loadCloudState(){
-  const [taskRes,subRes,issueRes,noticeRes,profileRes]=await Promise.all([
+  const [taskRes,subRes,issueRes,noticeRes,progressRes,profileRes]=await Promise.all([
     supabase.from("tasks").select("*").order("id"),
     supabase.from("submissions").select("*").order("submitted_at",{ascending:false}),
     supabase.from("issues").select("*").order("created_at",{ascending:false}),
     supabase.from("notifications").select("*").eq("user_id",currentUser.id).order("created_at",{ascending:false}),
+    supabase.from("task_progress").select("task_id,status,checklist").eq("user_id",currentUser.id),
     supabase.from("profiles").select("id,display_name")
   ]);
-  for(const result of [taskRes,subRes,issueRes,noticeRes,profileRes])if(result.error)throw result.error;
+  for(const result of [taskRes,subRes,issueRes,noticeRes,progressRes,profileRes])if(result.error)throw result.error;
   profileNames=Object.fromEntries((profileRes.data||[]).map(p=>[p.id,p.display_name]));
-  state.tasks=(taskRes.data||[]).map(row=>({id:row.id,activityId:row.activity_id,title:row.title,note:row.note,due:row.due,priority:row.priority,status:row.status,detail:row.detail,checklist:row.checklist||[]}));
-  taskSnapshot.clear();state.tasks.forEach(task=>taskSnapshot.set(task.id,JSON.stringify({activity_id:task.activityId,title:task.title,note:task.note,due:task.due?new Date(task.due).toISOString():null,priority:task.priority,status:task.status,detail:task.detail,checklist:task.checklist})));
+  const progressByTask=Object.fromEntries((progressRes.data||[]).map(row=>[row.task_id,row]));
+  state.tasks=(taskRes.data||[]).map(row=>{const progress=progressByTask[row.id];return {id:row.id,activityId:row.activity_id,title:row.title,note:row.note,due:row.due,priority:row.priority,status:progress?.status||row.status,detail:row.detail,checklist:progress?.checklist||row.checklist||[]};});
   state.submissions=(subRes.data||[]).map(row=>({id:row.legacy_id||row.id,user_id:row.user_id,taskId:row.task_id,taskTitle:row.task_title,note:row.note,evidenceName:row.evidence_name,submittedAt:row.submitted_at,status:row.status}));
   state.issues=(issueRes.data||[]).map(row=>({id:row.legacy_id||row.id,user_id:row.user_id,taskId:row.task_id,taskTitle:row.task_title,type:row.type,message:row.message,createdAt:row.created_at,status:row.status}));
   state.notifications=(noticeRes.data||[]).map(row=>({id:row.legacy_id||row.id,title:row.title,message:row.message,time:formatDate(row.created_at),createdAt:row.created_at,read:row.read}));
@@ -232,7 +229,7 @@ $("#taskForm").addEventListener("submit",event=>{
 
     // Create a submission record
     const alreadySubmitted=state.submissions.some(
-      item=>item.taskId===task.id
+      item=>item.taskId===task.id && item.user_id===currentUser.id
     );
 
     if(!alreadySubmitted){
