@@ -147,7 +147,7 @@ async function initialize(){
   $("#identityName").value=legacyName;
   showAuthGate("Upgrade this existing workspace account here to keep its task progress, submissions and issue reports.","create");
 }
-function normalizeUsername(name){return String(name||"").normalize("NFKC").trim().toLocaleLowerCase("en-US").replace(/\\s+/g," ");}
+function normalizeUsername(name){return String(name||"").normalize("NFKC").trim().toLocaleLowerCase("en-US").replace(/\s+/g," ");}
 async function usernameEmail(name){
   const bytes=new TextEncoder().encode(normalizeUsername(name));
   const digest=await crypto.subtle.digest("SHA-256",bytes);
