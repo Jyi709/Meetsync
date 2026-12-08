@@ -35,6 +35,9 @@ a{color:inherit}
 .avatar-lilac{background:#e9eaf0;color:#50546a}
 .avatar-peach{background:#f0e8df;color:#725b49}
 .avatar-small{width:27px;height:27px}.avatar-tiny{width:22px;height:22px;font-size:8px}
+.profile-avatar{border:0;cursor:pointer;font:inherit;font-size:11px;font-weight:600;display:grid;place-items:center;padding:0}
+.profile-avatar:hover{box-shadow:0 0 0 3px var(--surface-2)}
+.profile-avatar:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .main{margin-left:232px;max-width:1600px;padding:0 clamp(26px,4.8vw,68px) 28px}
 .topbar{height:58px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}
 .crumb{font-size:12px;color:var(--muted)}
@@ -42,8 +45,11 @@ a{color:inherit}
 .crumb strong{color:#444850;font-weight:550}
 .topbar-right{display:flex;align-items:center;gap:14px}
 .today-label{display:none}
-.notification-button{position:relative;border:0;background:transparent;color:#6f737b;font-size:18px;padding:5px}
-.notification-button i{position:absolute;width:5px;height:5px;right:3px;top:3px;background:#e17b62;border-radius:50%}
+.notification-button{position:relative;width:34px;height:34px;display:grid;place-items:center;border:0;border-radius:8px;background:transparent;color:#666b75;padding:7px;cursor:pointer;transition:background .15s ease,color .15s ease}
+.notification-button:hover{background:var(--surface-2);color:var(--ink)}
+.notification-button svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+.notification-dot{position:absolute;width:6px;height:6px;right:5px;top:5px;background:#df765f;border:1.5px solid var(--bg);border-radius:50%}
+.notification-dot[hidden]{display:none}
 .page-section{display:none;padding-top:30px;animation:fadeIn .16s ease}
 .page-section.active-page{display:block}
 @keyframes fadeIn{from{opacity:.7}to{opacity:1}}
@@ -161,6 +167,7 @@ h1{font-size:27px;font-weight:650;letter-spacing:-1px;line-height:1.2;margin:0}
 .selected-activity-bar strong{color:#444850;font-weight:550}
 .selected-activity-bar button{margin-left:auto;border:0;background:transparent;color:var(--accent);font-size:11px;font-weight:550}
 .task-list{display:grid;gap:7px}
+.task-list-head{display:grid;grid-template-columns:28px minmax(130px,1fr) 125px 75px 94px 44px;gap:10px;align-items:center;padding:0 12px 5px;color:var(--muted);font-size:10px;font-weight:600;letter-spacing:.02em}
 .task-row{display:grid;grid-template-columns:28px minmax(130px,1fr) 125px 75px 94px 44px;gap:10px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:11px 12px}
 .task-mark{width:25px;height:25px;border-radius:7px;background:#f0f1f3;color:#707681;display:grid;place-items:center;font-size:12px}
 .task-mark.done{background:#eaf4ee;color:#43805d}
@@ -175,6 +182,14 @@ h1{font-size:27px;font-weight:650;letter-spacing:-1px;line-height:1.2;margin:0}
 .record-list{display:grid}
 .record-item{display:flex;align-items:center;gap:12px;padding:12px 2px;border-bottom:1px solid var(--line)}
 .record-item:last-child{border-bottom:0}
+.notification-item{width:100%;text-align:left;font:inherit;color:inherit;background:transparent;cursor:pointer;transition:background .15s ease}
+.notification-item:hover{background:var(--surface-2)}
+.notification-item:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;border-radius:7px}
+.notification-item .notification-message{display:block;font-size:11px;color:var(--muted);line-height:1.5;margin:4px 0}
+.notification-unread .record-body strong{font-weight:650;color:var(--ink)}
+.notification-unread .record-icon{background:var(--surface-soft,#f7f7fa)}
+.notification-dialog .notification-dialog-time{display:block;color:var(--soft);font-size:11px;margin-top:14px}
+.notification-dialog .modal-actions{justify-content:flex-end;margin-top:22px}
 .record-icon{width:30px;height:30px;display:grid;place-items:center;border-radius:8px;background:var(--surface-2);color:#6f747d;flex:none}
 .record-body{flex:1;min-width:0}
 .record-body strong{font-size:12px;font-weight:550}
@@ -232,6 +247,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
   .task-filters{margin-top:12px}
   .task-filters input{flex:1;width:auto;min-width:0}
   .task-filters select{min-width:0;width:125px}
+  .task-list-head{display:none}
   .task-row{grid-template-columns:26px 1fr auto;gap:7px}
   .task-due,.priority{display:none}
   .task-row .status-pill{grid-column:2;grid-row:2;justify-self:start}
@@ -317,3 +333,10 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
   .feature-photo{min-height:0;height:auto}
   .feature-content{padding:17px}
 }
+
+/* My Info profile dialog */
+.my-info-dialog input{width:100%;border:1px solid var(--line-strong);border-radius:7px;padding:11px 12px;font:inherit;font-size:13px;outline:none;background:var(--surface)}
+.my-info-dialog input:focus{border-color:#aab0ee;box-shadow:0 0 0 3px rgba(94,106,210,.10)}
+.profile-actions{justify-content:space-between;margin-top:18px}
+
+.status-complete{background:#eaf4ee;color:#43805d}
