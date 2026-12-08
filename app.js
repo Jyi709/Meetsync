@@ -198,7 +198,7 @@ $("#identityForm").addEventListener("submit",async event=>{
   }
 });
 
-function setPage(name){document.querySelectorAll(".page-section").forEach(section=>section.classList.remove("active-page"));const page=$("#"+name+"Page");if(page)page.classList.add("active-page");document.querySelectorAll(".nav-link").forEach(link=>link.classList.toggle("active",link.dataset.page===name));$("#crumbPage").textContent=({dashboard:"Dashboard",activities:"My activities",activityDetail:"Activity details",tasks:"My tasks",submissions:"Submission History",issues:"Issue reports",notifications:"Notifications"})[name]||"Dashboard";window.scrollTo({top:0,behavior:"smooth"});}
+function setPage(name){document.querySelectorAll(".page-section").forEach(section=>section.classList.remove("active-page"));const page=$("#"+name+"Page");if(page)page.classList.add("active-page");document.querySelectorAll(".nav-link").forEach(link=>link.classList.toggle("active",link.dataset.page===name));const crumbLabel=({activities:"My Activities",activityDetail:"My Activities",tasks:"My Tasks",submissions:"Submission History",issues:"Issue Reports",notifications:"Notifications"})[name]||"";$("#crumbPage").textContent=crumbLabel;$("#crumbPage").hidden=!crumbLabel;$("#crumbSeparator").hidden=!crumbLabel;window.scrollTo({top:0,behavior:"smooth"});}
 function goTo(name){location.hash=name==="activityDetail"?"activity-detail":name;setPage(name);}
 function render(){
   renderDashboard();renderActivities();renderTasks();renderSubmissions();renderIssues();renderNotifications();renderNavCounts();
