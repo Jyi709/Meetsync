@@ -44,7 +44,10 @@
       <div class="crumb">My workspace <span>/</span> <strong id="crumbPage">Dashboard</strong></div>
       <div class="topbar-right">
         <span class="today-label" id="todayLabel">YOUR CAMPUS WORKSPACE</span>
-        <button class="notification-button" id="topNotifications" aria-label="Open notifications">♧<i></i></button>
+        <button class="notification-button" id="topNotifications" type="button" aria-label="Open notifications">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>
+          <i class="notification-dot" hidden></i>
+        </button>
         <div class="avatar avatar-lilac avatar-small" id="topAvatar">U</div>
       </div>
     </header>
@@ -179,6 +182,14 @@
     <label class="field-label" for="issueText">What happened?</label><textarea id="issueText" rows="4" placeholder="Add a few details…" required></textarea>
     <div class="modal-actions"><button type="button" class="button button-light" data-close="issueDialog">Cancel</button><button type="submit" class="button button-dark">Send report ↗</button></div>
   </form>
+</dialog>
+<dialog id="notificationDialog" class="modal notification-dialog">
+  <button type="button" class="modal-close" data-close="notificationDialog" aria-label="Close notification">×</button>
+  <p class="eyebrow">NOTIFICATION</p>
+  <h2 id="notificationDialogTitle">Notification</h2>
+  <p id="notificationDialogMessage" class="modal-description"></p>
+  <small id="notificationDialogTime" class="notification-dialog-time"></small>
+  <div class="modal-actions"><button type="button" class="button button-dark" data-close="notificationDialog">Done</button></div>
 </dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
