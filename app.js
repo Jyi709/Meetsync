@@ -46,7 +46,7 @@ function freshState(){return {tasks:structuredClone(starterTasks),submissions:[]
 ]};}
 function loadState(){try{const saved=localStorage.getItem(STORAGE_KEY);if(saved){const parsed=JSON.parse(saved);if(parsed.tasks&&parsed.notifications)return parsed;}}catch(e){console.warn("Saved data could not be loaded.",e);}return freshState();}
 let state=freshState(), selectedActivityId="dinner", activeTaskId=null, selectedTaskActivity="All", pendingEvidence=null, toastTimer=null;
-let currentUser=null, currentProfile=null;
+let currentUser=null, currentProfile=null, authMode="create";
 const syncedSubmissionIds=new Set(), syncedIssueIds=new Set();
 
 const $ = selector => document.querySelector(selector);
@@ -81,7 +81,18 @@ function toast(message){const el=$("#toast");el.textContent=message;el.classList
 function formatDate(value){const date=new Date(value);return Number.isNaN(date.getTime())?value:date.toLocaleString("en-GB",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"});}
 function addNotice(title,message){state.notifications.unshift({id:"N"+Date.now(),title,message,time:"Just now",createdAt:new Date().toISOString(),read:false});}
 
-function showAuthGate(message=""){ $("#authGate").hidden=false; $("#appShell").hidden=true; $("#authError").textContent=message; }
+function setAuthMode(mode){
+  authMode=mode;
+  const creating=mode==="create";
+  $("#authCreateTab").classList.toggle("active",creating);
+  $("#authLoginTab").classList.toggle("active",!creating);
+  $("#inviteField").hidden=!creating;
+  $("#authHeading").textContent=creating?"Welcome to MeetSync":"Welcome back";
+  $("#authDescription").textContent=creating?"Create your collaborator account to continue.":"Log in to your workspace.";
+  $("#identityContinue").textContent=creating?"Create account":"Log in";
+  $("#identityPassword").autocomplete=creating?"new-password":"current-password";
+}
+function showAuthGate(message="",mode=authMode){ $("#authGate").hidden=false; $("#appShell").hidden=true; setAuthMode(mode); $("#authError").textContent=message; }
 function hideAuthGate(){ $("#authGate").hidden=true; $("#appShell").hidden=false; }
 function initials(name){return String(name||"").trim().split(/\s+/).slice(0,2).map(part=>part[0]||"").join("").toUpperCase()||"U";}
 function setCurrentIdentity(name){
@@ -121,66 +132,69 @@ async function enterWorkspace(user,profile){
   const hash=location.hash.replace("#","");if(hash&&document.getElementById(hash+"Page"))setPage(hash);
 }
 async function initialize(){
-  showAuthGate();const {data,error}=await sbClient.auth.getSession();
-  if(error){showAuthGate(error.message);return;}if(!data.session)return;
+  showAuthGate("", "create");
+  const {data,error}=await sbClient.auth.getSession();
+  if(error){showAuthGate(error.message,"create");return;}
+  if(!data.session)return;
   currentUser=data.session.user;
-  const {data:profile,error:profileError}=await sbClient.from("profiles").select("id,display_name").eq("id",currentUser.id).maybeSingle();
-  if(profileError){showAuthGate(profileError.message);return;}
-  if(profile){try{await enterWorkspace(currentUser,profile);}catch(err){showAuthGate("Unable to load workspace: "+err.message);}}
+  const {data:profile,error:profileError}=await sbClient.from("profiles").select("id,display_name,username").eq("id",currentUser.id).maybeSingle();
+  if(profileError){showAuthGate(profileError.message,"create");return;}
+  if(profile?.username){
+    try{await enterWorkspace(currentUser,profile);}catch(err){showAuthGate("Unable to load workspace: "+err.message,"create");}
+    return;
+  }
+  const legacyName=profile?.display_name||currentUser.user_metadata?.display_name||"";
+  $("#identityName").value=legacyName;
+  showAuthGate("Upgrade this existing workspace account here to keep its task progress, submissions and issue reports.","create");
 }
-function normalizeUsername(name){return String(name||"").trim().toLocaleLowerCase();}
+function normalizeUsername(name){return String(name||"").normalize("NFKC").trim().toLocaleLowerCase("en-US").replace(/\\s+/g," ");}
+async function usernameEmail(name){
+  const bytes=new TextEncoder().encode(normalizeUsername(name));
+  const digest=await crypto.subtle.digest("SHA-256",bytes);
+  const hex=Array.from(new Uint8Array(digest)).map(byte=>byte.toString(16).padStart(2,"0")).join("");
+  return "u-"+hex+"@accounts.meetsync.invalid";
+}
+$("#authCreateTab").addEventListener("click",()=>{$("#authError").textContent="";setAuthMode("create");});
+$("#authLoginTab").addEventListener("click",()=>{$("#authError").textContent="";setAuthMode("login");});
 $("#identityForm").addEventListener("submit",async event=>{
   event.preventDefault();
   const name=$("#identityName").value.trim();
-  const usernameKey=normalizeUsername(name);
+  const password=$("#identityPassword").value;
   if(name.length<2||name.length>40){$("#authError").textContent="Use a name between 2 and 40 characters.";return;}
+  if(password.length<8){$("#authError").textContent="Password must contain at least 8 characters.";return;}
   const button=$("#identityContinue");
-  button.disabled=true;
-  button.textContent="Connecting…";
-  $("#authError").textContent="";
+  button.disabled=true;button.textContent=authMode==="create"?"Creating…":"Logging in…";$("#authError").textContent="";
   try{
-    let user=null;
-    let profile=null;
-    const {data:sessionData,error:sessionError}=await sbClient.auth.getSession();
-    if(sessionError)throw sessionError;
-    if(sessionData.session){
-      user=sessionData.session.user;
-      const result=await sbClient.from("profiles").select("id,display_name").eq("id",user.id).maybeSingle();
-      if(result.error)throw result.error;
-      profile=result.data;
-      if(profile&&normalizeUsername(profile.display_name)!==usernameKey){
-        throw new Error("This browser is currently linked to "+profile.display_name+". Enter that name to continue. To use another collaborator on the same computer, open MeetSync in a separate browser profile.");
-      }
+    let authResult;
+    if(authMode==="create"){
+      const inviteCode=$("#inviteCode").value.trim();
+      if(!inviteCode){throw new Error("Enter the invitation code.");}
+      const {data:sessionData,error:sessionError}=await sbClient.auth.getSession();
+      if(sessionError)throw sessionError;
+      const headers={"Content-Type":"application/json","apikey":SUPABASE_KEY};
+      if(sessionData.session?.access_token)headers.Authorization="Bearer "+sessionData.session.access_token;
+      const response=await fetch(SUPABASE_URL+"/functions/v1/account-auth",{
+        method:"POST",headers,
+        body:JSON.stringify({action:"register",inviteCode,name,password})
+      });
+      const result=await response.json();
+      if(!response.ok)throw new Error(result.error||"Unable to create account.");
+      if(sessionData.session)await sbClient.auth.signOut({scope:"local"});
+      authResult=await sbClient.auth.signInWithPassword({email:result.email,password});
     }else{
-      const {data,error}=await sbClient.auth.signInAnonymously({options:{data:{display_name:name}}});
-      if(error)throw error;
-      user=data.user;
+      const email=await usernameEmail(name);
+      authResult=await sbClient.auth.signInWithPassword({email,password});
     }
-    if(!profile){
-      const lookup=await sbClient.from("profiles").select("id,display_name").eq("id",user.id).maybeSingle();
-      if(lookup.error)throw lookup.error;
-      profile=lookup.data;
-    }
-    if(!profile){
-      const {data:created,error:createError}=await sbClient.from("profiles").insert({id:user.id,display_name:name}).select("id,display_name").single();
-      if(createError){
-        if(createError.code==="23505")throw new Error("This username already has an account on another browser or device. Username-only accounts cannot be recovered on a different device. Use the original browser or choose another username.");
-        throw createError;
-      }
-      profile=created;
-    }
-    if(normalizeUsername(profile.display_name)!==usernameKey){
-      throw new Error("This browser is currently linked to "+profile.display_name+". Enter that name to continue.");
-    }
+    if(authResult.error)throw authResult.error;
+    const user=authResult.data.user;
+    const {data:profile,error:profileError}=await sbClient.from("profiles").select("id,display_name,username").eq("id",user.id).single();
+    if(profileError)throw profileError;
     await enterWorkspace(user,profile);
   }catch(error){
     console.error(error);
-    $("#authError").textContent=error.message.includes("anonymous")||error.message.includes("Anonymous")
-      ?"Anonymous sign-in is not enabled yet. Enable it in Supabase Authentication → Sign In / Providers → Anonymous."
-      :error.message;
+    $("#authError").textContent=authMode==="login"?"Name or password is incorrect.":error.message;
   }finally{
-    button.disabled=false;
-    button.textContent="Continue";
+    button.disabled=false;button.textContent=authMode==="create"?"Create account":"Log in";
   }
 });
 
@@ -395,11 +409,11 @@ $("#myInfoForm").addEventListener("submit",async event=>{
   if(name.length<2||name.length>40){$("#myInfoError").textContent="Use a name between 2 and 40 characters.";return;}
   const save=$("#saveMyInfo");save.disabled=true;save.textContent="Saving…";$("#myInfoError").textContent="";
   try{
-    const {data,error}=await sbClient.from("profiles").update({display_name:name}).eq("id",currentUser.id).select("id,display_name").single();
+    const {data,error}=await sbClient.from("profiles").update({display_name:name}).eq("id",currentUser.id).select("id,display_name,username").single();
     if(error)throw error;currentProfile=data;setCurrentIdentity(data.display_name);$("#myInfoDialog").close();toast("Your profile has been updated.");
   }catch(error){$("#myInfoError").textContent=error.code==="23505"?"This name is already in use. Choose another name.":error.message;}
   finally{save.disabled=false;save.textContent="Save changes";}
 });
-$("#signOutFromProfile").addEventListener("click",async()=>{await sbClient.auth.signOut();currentUser=null;currentProfile=null;location.hash="";$("#myInfoDialog").close();showAuthGate();$("#identityName").value="";$("#identityName").focus();});
+$("#signOutFromProfile").addEventListener("click",async()=>{await sbClient.auth.signOut();currentUser=null;currentProfile=null;location.hash="";$("#myInfoDialog").close();showAuthGate();$("#identityName").value="";$("#identityPassword").value="";$("#inviteCode").value="";$("#identityName").focus();});
 document.querySelectorAll("[data-close]").forEach(button=>button.addEventListener("click",()=>$("#"+button.dataset.close).close()));
 initialize();
