@@ -403,7 +403,13 @@ $("#clearActivityFilter").addEventListener("click",()=>{selectedTaskActivity="Al
 $("#reportButton").addEventListener("click",openIssue);$("#sidebarReport").addEventListener("click",openIssue);
 $("#topNotifications").addEventListener("click",()=>goTo("notifications"));
 $("#markReadButton").addEventListener("click",async()=>{state.notifications.forEach(item=>item.read=true);renderNotifications();renderNavCounts();await persist();toast("Notifications marked as read.");});
-$("#topAvatar").addEventListener("click",()=>{$("#myInfoName").value=currentProfile?.display_name||"";$("#myInfoError").textContent="";$("#myInfoDialog").showModal();});
+$("#topAvatar").addEventListener("click",()=>{
+  $("#myInfoName").value=currentProfile?.display_name||"";
+  $("#myInfoError").textContent="";
+  $("#myInfoPasswordError").textContent="";
+  ["myInfoCurrentPassword","myInfoNewPassword","myInfoConfirmPassword"].forEach(id=>$("#"+id).value="");
+  $("#myInfoDialog").showModal();
+});
 $("#myInfoForm").addEventListener("submit",async event=>{
   event.preventDefault();const name=$("#myInfoName").value.trim();
   if(name.length<2||name.length>40){$("#myInfoError").textContent="Use a name between 2 and 40 characters.";return;}
@@ -413,6 +419,30 @@ $("#myInfoForm").addEventListener("submit",async event=>{
     if(error)throw error;currentProfile=data;setCurrentIdentity(data.display_name);$("#myInfoDialog").close();toast("Your profile has been updated.");
   }catch(error){$("#myInfoError").textContent=error.code==="23505"?"This name is already in use. Choose another name.":error.message;}
   finally{save.disabled=false;save.textContent="Save changes";}
+});
+$("#changeMyPassword").addEventListener("click",async()=>{
+  const currentPassword=$("#myInfoCurrentPassword").value;
+  const newPassword=$("#myInfoNewPassword").value;
+  const confirmPassword=$("#myInfoConfirmPassword").value;
+  const errorBox=$("#myInfoPasswordError");
+  const button=$("#changeMyPassword");
+  errorBox.textContent="";
+  if(!currentPassword){errorBox.textContent="Enter your current password.";return;}
+  if(newPassword.length<8||newPassword.length>72){errorBox.textContent="New password must contain 8–72 characters.";return;}
+  if(newPassword!==confirmPassword){errorBox.textContent="The new passwords do not match.";return;}
+  if(newPassword===currentPassword){errorBox.textContent="Choose a password different from your current one.";return;}
+  button.disabled=true;button.textContent="Updating…";
+  try{
+    const loginEmail=await usernameEmail(currentProfile.username||currentProfile.display_name);
+    const {error:verifyError}=await sbClient.auth.signInWithPassword({email:loginEmail,password:currentPassword});
+    if(verifyError)throw new Error("Current password is incorrect.");
+    const {error:updateError}=await sbClient.auth.updateUser({password:newPassword});
+    if(updateError)throw updateError;
+    ["myInfoCurrentPassword","myInfoNewPassword","myInfoConfirmPassword"].forEach(id=>$("#"+id).value="");
+    errorBox.textContent="Password updated successfully.";
+    toast("Your password has been updated.");
+  }catch(error){errorBox.textContent=error.message||"Unable to update password.";}
+  finally{button.disabled=false;button.textContent="Update password";}
 });
 $("#signOutFromProfile").addEventListener("click",async()=>{await sbClient.auth.signOut();currentUser=null;currentProfile=null;location.hash="";$("#myInfoDialog").close();showAuthGate();$("#identityName").value="";$("#identityPassword").value="";$("#inviteCode").value="";$("#identityName").focus();});
 document.querySelectorAll("[data-close]").forEach(button=>button.addEventListener("click",()=>$("#"+button.dataset.close).close()));
