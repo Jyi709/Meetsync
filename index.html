@@ -199,6 +199,18 @@
     <label class="field-label" for="myInfoName">Display name</label>
     <input id="myInfoName" type="text" maxlength="40" minlength="2" autocomplete="name" required>
     <p id="myInfoError" class="auth-error" role="alert"></p>
+    <div class="my-info-password-section">
+      <h3>Change password</h3>
+      <p class="modal-intro">Confirm your current password before setting a new one.</p>
+      <label class="field-label" for="myInfoCurrentPassword">Current password</label>
+      <input id="myInfoCurrentPassword" type="password" autocomplete="current-password" placeholder="Enter current password">
+      <label class="field-label" for="myInfoNewPassword">New password</label>
+      <input id="myInfoNewPassword" type="password" minlength="8" maxlength="72" autocomplete="new-password" placeholder="At least 8 characters">
+      <label class="field-label" for="myInfoConfirmPassword">Confirm new password</label>
+      <input id="myInfoConfirmPassword" type="password" minlength="8" maxlength="72" autocomplete="new-password" placeholder="Re-enter new password">
+      <p id="myInfoPasswordError" class="auth-error" role="alert"></p>
+      <button type="button" class="button button-light" id="changeMyPassword">Update password</button>
+    </div>
     <div class="modal-actions profile-actions">
       <button type="button" class="button button-light" id="signOutFromProfile">Sign out</button>
       <button type="submit" class="button button-dark" id="saveMyInfo">Save changes</button>
