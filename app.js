@@ -193,7 +193,12 @@ function render(){
 function renderNavCounts(){
   $("#activityNavCount").textContent=activities.length;
   $("#taskNavCount").textContent=state.tasks.filter(task=>task.status!=="Completed").length;
-  $("#notificationNavCount").textContent=state.notifications.filter(item=>!item.read).length;
+  const unreadCount=state.notifications.filter(item=>!item.read).length;
+  $("#notificationNavCount").textContent=unreadCount;
+  const notificationButton=$("#topNotifications");
+  notificationButton.classList.toggle("has-unread",unreadCount>0);
+  notificationButton.querySelector(".notification-dot").hidden=unreadCount===0;
+  notificationButton.setAttribute("aria-label",unreadCount?`Open notifications, ${unreadCount} unread`:"Open notifications");
 }
 function tasksForActivity(id){return state.tasks.filter(task=>task.activityId===id);}
 function renderDashboard(){
@@ -363,13 +368,28 @@ function renderIssues(){
   $("#issueList").innerHTML=state.issues.length?state.issues.map(item=>`<article class="record-item"><div class="record-icon">⚑</div><div class="record-body"><strong>${esc(item.taskTitle)} · ${esc(item.type)}</strong><p>${esc(item.message)}</p><small>${formatDate(item.createdAt)}</small></div><span class="status-pill status-blocked">${esc(item.status)}</span></article>`).join(""):'<div class="empty-inline">No issues reported. If something blocks your work, you can let the creator know here.</div>';
 }
 function renderNotifications(){
-  $("#notificationList").innerHTML=state.notifications.length?state.notifications.map(item=>`<article class="record-item ${item.read?"record-read":""}"><div class="record-icon">♧</div><div class="record-body"><strong>${esc(item.title)}</strong><p>${esc(item.message)}</p><small>${esc(item.time)}</small></div><span class="${item.read?"read-label":"unread-label"}">${item.read?"Read":"New"}</span></article>`).join("") :`<div class="empty-inline">You're all caught up.</div>`;
+  $("#notificationList").innerHTML=state.notifications.length?state.notifications.map(item=>`<button type="button" class="record-item notification-item ${item.read?"record-read":"notification-unread"}" data-notification-open="${esc(item.id)}" aria-label="${esc(item.title)}${item.read?", read":", unread"}"><span class="record-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg></span><span class="record-body"><strong>${esc(item.title)}</strong><span class="notification-message">${esc(item.message)}</span><small>${esc(item.time)}</small></span><span class="${item.read?"read-label":"unread-label"}">${item.read?"Read":"Unread"}</span></button>`).join("") :`<div class="empty-inline">You're all caught up.</div>`;
+}
+async function openNotification(id){
+  const item=state.notifications.find(notification=>String(notification.id)===String(id));
+  if(!item)return;
+  $("#notificationDialogTitle").textContent=item.title;
+  $("#notificationDialogMessage").textContent=item.message;
+  $("#notificationDialogTime").textContent=item.time;
+  $("#notificationDialog").showModal();
+  if(!item.read){
+    item.read=true;
+    renderNotifications();
+    renderNavCounts();
+    await persist();
+  }
 }
 document.addEventListener("click",event=>{
   const nav=event.target.closest("[data-page]");if(nav){event.preventDefault();goTo(nav.dataset.page);}
   const goto=event.target.closest("[data-goto]");if(goto){event.preventDefault();goTo(goto.dataset.goto);}
   const activity=event.target.closest("[data-activity-open]");if(activity)openActivity(activity.dataset.activityOpen);
   const task=event.target.closest("[data-task-open]");if(task)openTask(task.dataset.taskOpen);
+  const notification=event.target.closest("[data-notification-open]");if(notification)openNotification(notification.dataset.notificationOpen);
 });
 $("#viewFeatured").addEventListener("click",()=>openActivity(selectedActivityId));
 $("#backToActivities").addEventListener("click",()=>goTo("activities"));
@@ -377,7 +397,7 @@ $("#taskSearch").addEventListener("input",renderTasks);$("#statusFilter").addEve
 $("#clearActivityFilter").addEventListener("click",()=>{selectedTaskActivity="All";renderTasks();});
 $("#reportButton").addEventListener("click",openIssue);$("#sidebarReport").addEventListener("click",openIssue);
 $("#topNotifications").addEventListener("click",()=>goTo("notifications"));
-$("#markReadButton").addEventListener("click",()=>{state.notifications.forEach(item=>item.read=true);persist();renderNotifications();renderNavCounts();toast("Notifications marked as read.");});
+$("#markReadButton").addEventListener("click",async()=>{state.notifications.forEach(item=>item.read=true);renderNotifications();renderNavCounts();await persist();toast("Notifications marked as read.");});
 $("#signOutButton").addEventListener("click",()=>{location.hash="";showAuthGate();$("#identityName").value=currentProfile?.display_name||"";$("#identityName").focus();});
 document.querySelectorAll("[data-close]").forEach(button=>button.addEventListener("click",()=>$("#"+button.dataset.close).close()));
 initialize();
