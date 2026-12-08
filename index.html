@@ -11,7 +11,16 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<div class="auth-gate" id="authGate" hidden><form class="auth-card" id="identityForm"><div class="auth-mark">M</div><div class="auth-brand">MeetSync<span>.</span></div><h1>Welcome to MeetSync</h1><p>Enter your name to continue.</p><label for="identityName">Your name</label><input id="identityName" maxlength="40" minlength="2" autocomplete="name" placeholder="e.g. Yi Jin" required><button class="button button-dark" id="identityContinue" type="submit">Continue</button><div class="auth-error" id="authError" role="alert"></div></form></div>
+<div class="auth-gate" id="authGate" hidden><form class="auth-card" id="identityForm">
+  <div class="auth-mark">M</div><div class="auth-brand">MeetSync<span>.</span></div>
+  <div class="auth-mode-switch"><button type="button" id="authCreateTab" class="active">Create account</button><button type="button" id="authLoginTab">Log in</button></div>
+  <h1 id="authHeading">Welcome to MeetSync</h1><p id="authDescription">Create your collaborator account to continue.</p>
+  <div id="inviteField"><label for="inviteCode">Invitation code</label><input id="inviteCode" type="password" inputmode="numeric" autocomplete="off" placeholder="Enter invitation code"></div>
+  <label for="identityName">Name</label><input id="identityName" maxlength="40" minlength="2" autocomplete="username" placeholder="e.g. Yi Jin" required>
+  <label for="identityPassword">Password</label><input id="identityPassword" type="password" minlength="8" maxlength="72" autocomplete="new-password" placeholder="At least 8 characters" required>
+  <button class="button button-dark" id="identityContinue" type="submit">Create account</button>
+  <div class="auth-error" id="authError" role="alert"></div>
+</form></div>
 <div class="app-shell" id="appShell" hidden>
   <aside class="sidebar">
     <a class="brand" href="#dashboard"><span class="brand-mark">M</span><span>MeetSync<span class="brand-dot">.</span></span></a>
@@ -186,8 +195,8 @@
   <form id="myInfoForm">
     <button type="button" class="modal-close" data-close="myInfoDialog" aria-label="Close My Info">×</button>
     <p class="eyebrow">PROFILE SETTINGS</p><h2>My Info</h2>
-    <p class="modal-intro">Your name is also used for username-only sign-in. Use the same name the next time you log in.</p>
-    <label class="field-label" for="myInfoName">Name / username</label>
+    <p class="modal-intro">Your display name appears in your workspace. Your login name stays the same.</p>
+    <label class="field-label" for="myInfoName">Display name</label>
     <input id="myInfoName" type="text" maxlength="40" minlength="2" autocomplete="name" required>
     <p id="myInfoError" class="auth-error" role="alert"></p>
     <div class="modal-actions profile-actions">
