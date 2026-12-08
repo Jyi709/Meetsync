@@ -338,3 +338,5 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .my-info-dialog input{width:100%;border:1px solid var(--line-strong);border-radius:7px;padding:11px 12px;font:inherit;font-size:13px;outline:none;background:var(--surface)}
 .my-info-dialog input:focus{border-color:#aab0ee;box-shadow:0 0 0 3px rgba(94,106,210,.10)}
 .profile-actions{justify-content:space-between;margin-top:18px}
+
+.status-complete{background:#eaf4ee;color:#43805d}
