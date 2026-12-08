@@ -85,8 +85,7 @@ function showAuthGate(message=""){ $("#authGate").hidden=false; $("#appShell").h
 function hideAuthGate(){ $("#authGate").hidden=true; $("#appShell").hidden=false; }
 function initials(name){return String(name||"").trim().split(/\s+/).slice(0,2).map(part=>part[0]||"").join("").toUpperCase()||"U";}
 function setCurrentIdentity(name){
-  $("#welcomeName").textContent=name;$("#currentUserName").textContent=name;
-  $("#currentAvatar").textContent=initials(name);$("#topAvatar").textContent=initials(name);
+  $("#welcomeName").textContent=name;$("#topAvatar").textContent=initials(name);
   const hour=new Date().getHours();$("#welcomeGreeting").textContent=(hour<12?"Good morning":hour<18?"Good afternoon":"Good evening")+", ";
 }
 async function migrateLegacyData(){
@@ -109,7 +108,7 @@ async function loadCloudState(){
   for(const result of [taskRes,subRes,issueRes,noticeRes,progressRes,profileRes])if(result.error)throw result.error;
 
   const progressByTask=Object.fromEntries((progressRes.data||[]).map(row=>[row.task_id,row]));
-  state.tasks=(taskRes.data||[]).map(row=>{const progress=progressByTask[row.id];return {id:row.id,activityId:row.activity_id,title:row.title,note:row.note,due:row.due,priority:row.priority,status:progress?.status==="Submitted"?"Completed":(progress?.status||"Not started"),detail:row.detail,checklist:progress?.checklist||(starterTasks.find(item=>item.id===row.id)?.checklist||[]).map(item=>[item[0],false])};});
+  state.tasks=(taskRes.data||[]).map(row=>{const progress=progressByTask[row.id];const savedStatus=progress?.status||"Not started";const status=savedStatus==="Completed"||savedStatus==="Complete"||savedStatus==="Submitted"?"Complete":savedStatus==="Blocked"?"In progress":savedStatus;return {id:row.id,activityId:row.activity_id,title:row.title,note:row.note,due:row.due,priority:row.priority,status:["Not started","In progress","Complete"].includes(status)?status:"Not started",detail:row.detail,checklist:progress?.checklist||(starterTasks.find(item=>item.id===row.id)?.checklist||[]).map(item=>[item[0],false])};});
   state.submissions=(subRes.data||[]).map(row=>({id:row.legacy_id||row.id,user_id:row.user_id,taskId:row.task_id,taskTitle:row.task_title,note:row.note,evidenceName:row.evidence_name,submittedAt:row.submitted_at,status:row.status}));
   state.issues=(issueRes.data||[]).map(row=>({id:row.legacy_id||row.id,user_id:row.user_id,taskId:row.task_id,taskTitle:row.task_title,type:row.type,message:row.message,createdAt:row.created_at,status:row.status}));
   state.notifications=(noticeRes.data||[]).map(row=>({id:row.legacy_id||row.id,title:row.title,message:row.message,time:formatDate(row.created_at),createdAt:row.created_at,read:row.read}));
@@ -192,7 +191,7 @@ function render(){
 }
 function renderNavCounts(){
   $("#activityNavCount").textContent=activities.length;
-  $("#taskNavCount").textContent=state.tasks.filter(task=>task.status!=="Completed").length;
+  $("#taskNavCount").textContent=state.tasks.filter(task=>task.status!=="Complete").length;
   const unreadCount=state.notifications.filter(item=>!item.read).length;
   $("#notificationNavCount").textContent=unreadCount;
   const notificationButton=$("#topNotifications");
@@ -205,19 +204,18 @@ function renderDashboard(){
   const current=activityById(selectedActivityId)||activities[0];
   $("#featuredTitle").textContent=current.title;$("#featuredDescription").textContent=current.description;
   $("#featuredDate").textContent=current.date;$("#featuredLocation").textContent=current.location;
-  const total=state.tasks.length,done=state.tasks.filter(task=>task.status==="Completed").length;
+  const total=state.tasks.length,done=state.tasks.filter(task=>task.status==="Complete").length;
   const progress=total?Math.round(done/total*100):0;
-  $("#totalStat").textContent=total;$("#progressText").textContent=`${done} of ${total} completed`;
+  $("#totalStat").textContent=total;$("#progressText").textContent=`${done} of ${total} complete`;
   $("#progressBar").style.width=progress+"%";
   $("#inProgressStat").textContent=state.tasks.filter(task=>task.status==="In progress").length;
-  const blocked=state.tasks.filter(task=>task.status==="Blocked").length;
-  const dueSoon=state.tasks.filter(task=>!["Completed","Submitted"].includes(task.status)&&new Date(task.due)-Date.now()<48*3600000).length;
-  $("#attentionStat").textContent=blocked+dueSoon;
-  const statuses=["Not started","In progress","Blocked","Completed"];
-  const colours={"Not started":"#aeb9a7","In progress":"#d3a16f",Blocked:"#c97d68",Completed:"#789572"};
+  const dueSoon=state.tasks.filter(task=>task.status!=="Complete"&&new Date(task.due)-Date.now()<48*3600000).length;
+  $("#attentionStat").textContent=dueSoon;
+  const statuses=["Not started","In progress","Complete"];
+  const colours={"Not started":"#aeb9a7","In progress":"#d3a16f","Complete":"#789572"};
   $("#statusChart").innerHTML=statuses.map(status=>{const count=state.tasks.filter(task=>task.status===status).length;return `<div class="bar-row"><span>${status}</span><div class="bar-track"><span style="width:${count/(total||1)*100}%;background:${colours[status]}"></span></div><b>${count}</b></div>`;}).join("");
   $("#chartLegend").innerHTML=statuses.map(status=>`<span><i style="background:${colours[status]}"></i>${status}</span>`).join("");
-  const deadlines=state.tasks.filter(task=>!["Completed","Submitted"].includes(task.status)).sort((a,b)=>new Date(a.due)-new Date(b.due)).slice(0,3);
+  const deadlines=state.tasks.filter(task=>task.status!=="Complete").sort((a,b)=>new Date(a.due)-new Date(b.due)).slice(0,3);
   $("#deadlineList").innerHTML=deadlines.length?deadlines.map(task=>`<button class="deadline-item" data-task-open="${task.id}"><span class="deadline-marker"></span><span class="deadline-copy"><strong>${esc(task.title)}</strong><small>${formatDate(task.due)}</small></span><span class="status-pill status-${statusClass(task.status)}">${esc(task.status)}</span></button>`).join(""):'<div class="empty-inline">Nothing urgent at the moment.</div>';
   $("#dashboardActivities").innerHTML=activities.map(activity=>`<button class="mini-activity" data-activity-open="${activity.id}"><span class="mini-thumb ${activity.image}"></span><span><strong>${esc(activity.title)}</strong><small>${esc(activity.date)}</small></span></button>`).join("");
 }
@@ -242,7 +240,7 @@ function renderTasks(){
   const query=$("#taskSearch").value.trim().toLowerCase(),status=$("#statusFilter").value;
   const filtered=state.tasks.filter(task=>(selectedTaskActivity==="All"||task.activityId===selectedTaskActivity)&&(status==="All"||task.status===status)&&(`${task.title} ${task.note} ${task.detail}`).toLowerCase().includes(query));
   $("#selectedActivityName").textContent=selectedTaskActivity==="All"?"All activities":activityById(selectedTaskActivity)?.title||"All activities";
-  $("#taskList").innerHTML=filtered.map(task=>`<article class="task-row"><span class="task-mark ${task.status==="Completed"?"done":""}">${task.status==="Completed"?"✓":task.status==="Blocked"?"!":"↗"}</span><div><div class="task-title">${esc(task.title)}</div><div class="task-note">${esc(activityById(task.activityId)?.title)} · ${esc(task.note)}</div></div><span class="task-due">◷ ${formatDate(task.due)}</span><span class="priority priority-${task.priority.toLowerCase()}">${task.priority}</span><span class="status-pill status-${statusClass(task.status)}">${esc(task.status)}</span><button class="task-open" data-task-open="${task.id}">View ↗</button></article>`).join("");
+  $("#taskList").innerHTML=filtered.map(task=>`<article class="task-row"><span class="task-mark ${task.status==="Complete"?"done":""}">${task.status==="Complete"?"✓":"↗"}</span><div><div class="task-title">${esc(task.title)}</div><div class="task-note">${esc(activityById(task.activityId)?.title)} · ${esc(task.note)}</div></div><span class="task-due">◷ ${formatDate(task.due)}</span><span class="priority priority-${task.priority.toLowerCase()}">${task.priority}</span><span class="status-pill status-${statusClass(task.status)}">${esc(task.status)}</span><button class="task-open" data-task-open="${task.id}">View ↗</button></article>`).join("");
   $("#taskEmpty").hidden=filtered.length>0;
 }
 function updateTaskStatusBadge(task){
@@ -268,15 +266,13 @@ function openTask(id){
   $("#taskDeadline").textContent="Due "+formatDate(task.due);
   $("#taskPriority").textContent=task.priority+" priority";
   updateTaskStatusBadge(task);
-  const isCompleted=task.status==="Completed";
+  const isCompleted=task.status==="Complete";
   $("#taskChecklist").innerHTML=task.checklist.map((item,index)=>
     `<label class="check-item"><input type="checkbox" data-check="${index}" ${item[1]?"checked":""} ${isCompleted?"disabled":""}><span>${esc(item[0])}</span></label>`
   ).join("");
   $("#taskWorkflowNote").textContent=isCompleted
-    ?"This task has been completed and submitted."
-    :task.status==="Blocked"
-      ?"This task is blocked. Resolve the issue before continuing."
-      :"Tick off each item as you work. Save your progress and return later, or submit when everything is complete.";
+    ?"This task is complete. Your submission is available in Submission History."
+    :"Tick off each item as you work. Save your progress and return later, or mark the task complete when everything is done.";
   $("#saveTaskProgress").hidden=isCompleted;
   $("#submitTaskCompletion").hidden=isCompleted;
   $("#taskDialog").showModal();
@@ -318,7 +314,7 @@ $("#submitTaskCompletion").addEventListener("click",()=>{
       status:"Not started"
     });
   }
-  task.status="Completed";
+  task.status="Complete";
   addNotice("Task completed",`${task.title} has been completed and submitted.`);
   persist();
   $("#taskDialog").close();
@@ -326,12 +322,7 @@ $("#submitTaskCompletion").addEventListener("click",()=>{
   toast("Task completed and submitted.");
 });
 function fillTaskOptions(selector,includeSubmitted=false,includeAll=false){
-  const options=state.tasks.filter(task=>
-    includeAll ||
-    (includeSubmitted
-      ? task.status!=="Completed"
-      : !["Completed","Submitted"].includes(task.status))
-  );
+  const options=state.tasks.filter(task=>includeAll||task.status!=="Complete");
 
   $(selector).innerHTML=options.map(task=>
     `<option value="${task.id}">${esc(task.title)} · ${esc(activityById(task.activityId)?.title)} · ${esc(task.status)}</option>`
@@ -345,7 +336,7 @@ function openIssue(){
 $("#issueForm").addEventListener("submit",event=>{
   event.preventDefault();const task=state.tasks.find(item=>item.id===$("#issueTask").value),message=$("#issueText").value.trim();if(!task||!message)return;
   state.issues.unshift({id:"I"+Date.now(),user_id:currentUser.id,taskId:task.id,taskTitle:task.title,type:$("#issueType").value,message,createdAt:new Date().toISOString(),status:"Under review"});
-  task.status="Blocked";addNotice("Issue report sent",`Your report about ${task.title} has been recorded.`);
+  addNotice("Issue report sent",`Your report about ${task.title} has been recorded.`);
   persist();$("#issueDialog").close();render();toast("Issue report recorded.");
 });
 function openSubmission(){fillTaskOptions("#submissionTask",true);$("#submissionNote").value="";$("#evidenceFile").value="";$("#evidencePreview").textContent="";pendingEvidence=null;$("#submissionDialog").showModal();}
@@ -357,7 +348,7 @@ $("#evidenceFile").addEventListener("change",event=>{
 $("#submissionForm").addEventListener("submit",event=>{
   event.preventDefault();const task=state.tasks.find(item=>item.id===$("#submissionTask").value),note=$("#submissionNote").value.trim();if(!task||!note)return;
   state.submissions.unshift({id:"S"+Date.now(),user_id:currentUser.id,taskId:task.id,taskTitle:task.title,note,evidenceName:pendingEvidence?.name||"",submittedAt:new Date().toISOString(),status:"Not started"});
-  task.status="Submitted";addNotice("Task submitted",`Your update for ${task.title} has been recorded.`);
+  task.status="In progress";addNotice("Task submitted",`Your update for ${task.title} has been recorded.`);
   persist();$("#submissionDialog").close();render();toast("Your submission has been saved.");
 });
 function renderSubmissions(){
@@ -398,6 +389,17 @@ $("#clearActivityFilter").addEventListener("click",()=>{selectedTaskActivity="Al
 $("#reportButton").addEventListener("click",openIssue);$("#sidebarReport").addEventListener("click",openIssue);
 $("#topNotifications").addEventListener("click",()=>goTo("notifications"));
 $("#markReadButton").addEventListener("click",async()=>{state.notifications.forEach(item=>item.read=true);renderNotifications();renderNavCounts();await persist();toast("Notifications marked as read.");});
-$("#signOutButton").addEventListener("click",()=>{location.hash="";showAuthGate();$("#identityName").value=currentProfile?.display_name||"";$("#identityName").focus();});
+$("#topAvatar").addEventListener("click",()=>{$("#myInfoName").value=currentProfile?.display_name||"";$("#myInfoError").textContent="";$("#myInfoDialog").showModal();});
+$("#myInfoForm").addEventListener("submit",async event=>{
+  event.preventDefault();const name=$("#myInfoName").value.trim();
+  if(name.length<2||name.length>40){$("#myInfoError").textContent="Use a name between 2 and 40 characters.";return;}
+  const save=$("#saveMyInfo");save.disabled=true;save.textContent="Saving…";$("#myInfoError").textContent="";
+  try{
+    const {data,error}=await sbClient.from("profiles").update({display_name:name}).eq("id",currentUser.id).select("id,display_name").single();
+    if(error)throw error;currentProfile=data;setCurrentIdentity(data.display_name);$("#myInfoDialog").close();toast("Your profile has been updated.");
+  }catch(error){$("#myInfoError").textContent=error.code==="23505"?"This name is already in use. Choose another name.":error.message;}
+  finally{save.disabled=false;save.textContent="Save changes";}
+});
+$("#signOutFromProfile").addEventListener("click",async()=>{await sbClient.auth.signOut();currentUser=null;currentProfile=null;location.hash="";$("#myInfoDialog").close();showAuthGate();$("#identityName").value="";$("#identityName").focus();});
 document.querySelectorAll("[data-close]").forEach(button=>button.addEventListener("click",()=>$("#"+button.dataset.close).close()));
 initialize();
