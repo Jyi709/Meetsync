@@ -360,3 +360,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .auth-mode-switch button.active{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
 .auth-card [hidden]{display:none!important}
 .auth-card input{box-sizing:border-box}
+
+.my-info-password-section{border-top:1px solid var(--line);margin-top:8px;padding-top:16px;display:flex;flex-direction:column;gap:9px}
+.my-info-password-section h3{font-size:13px;margin:0;font-weight:650}
+.my-info-password-section .modal-intro{margin:0 0 2px}
+.my-info-password-section .button{align-self:flex-start}
+.my-info-password-section input{box-sizing:border-box}
