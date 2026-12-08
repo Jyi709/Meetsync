@@ -31,11 +31,7 @@
         <p>Something getting in the way? Let your activity creator know.</p>
         <button class="link-button" id="sidebarReport">Report an issue ↗</button>
       </div>
-      <div class="user-profile">
-        <div class="avatar avatar-lilac" id="currentAvatar">U</div>
-        <div><strong id="currentUserName">Collaborator</strong><small>Collaborator</small></div>
-        <button class="profile-menu" id="signOutButton" type="button" title="Return to username screen">↪</button>
-      </div>
+
     </div>
   </aside>
 
@@ -48,7 +44,7 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>
           <i class="notification-dot" hidden></i>
         </button>
-        <div class="avatar avatar-lilac avatar-small" id="topAvatar">U</div>
+        <button class="avatar avatar-lilac avatar-small profile-avatar" id="topAvatar" type="button" aria-label="Open My Info" title="My Info">U</button>
       </div>
     </header>
 
@@ -120,9 +116,10 @@
 
     <section class="page-section" id="tasksPage">
       <div class="page-heading tasks-heading"><div><p class="eyebrow">YOUR RESPONSIBILITIES</p><h1>My tasks</h1><p class="welcome-subtitle">Small steps, all moving the activity forward.</p></div>
-        <div class="task-filters"><input id="taskSearch" type="search" placeholder="Search tasks…" aria-label="Search tasks"><select id="statusFilter" aria-label="Filter by status"><option value="All">All statuses</option><option>Not started</option><option>In progress</option><option>Blocked</option><option>Submitted</option><option>Completed</option></select></div>
+        <div class="task-filters"><input id="taskSearch" type="search" placeholder="Search tasks…" aria-label="Search tasks"><select id="statusFilter" aria-label="Filter by status"><option value="All">All statuses</option><option>Not started</option><option>In progress</option><option>Complete</option></select></div>
       </div>
       <div class="selected-activity-bar"><span class="selected-dot"></span><span>Showing tasks for</span><strong id="selectedActivityName">All activities</strong><button id="clearActivityFilter">Show all</button></div>
+      <div class="task-list-head" aria-hidden="true"><span></span><span>Task</span><span>Due date</span><span>Priority</span><span>Status</span><span></span></div>
       <div id="taskList" class="task-list"></div>
       <div id="taskEmpty" class="empty-state" hidden>No tasks match your filters. Try another search or status.</div>
     </section>
@@ -181,6 +178,20 @@
     <label class="field-label" for="issueType">Issue type</label><select id="issueType"><option>Resource unavailable</option><option>Instructions unclear</option><option>Time conflict</option><option>Location problem</option><option>Other</option></select>
     <label class="field-label" for="issueText">What happened?</label><textarea id="issueText" rows="4" placeholder="Add a few details…" required></textarea>
     <div class="modal-actions"><button type="button" class="button button-light" data-close="issueDialog">Cancel</button><button type="submit" class="button button-dark">Send report ↗</button></div>
+  </form>
+</dialog>
+<dialog id="myInfoDialog" class="modal my-info-dialog">
+  <form id="myInfoForm">
+    <button type="button" class="modal-close" data-close="myInfoDialog" aria-label="Close My Info">×</button>
+    <p class="eyebrow">PROFILE SETTINGS</p><h2>My Info</h2>
+    <p class="modal-intro">Manage the name shown in your MeetSync workspace.</p>
+    <label class="field-label" for="myInfoName">Display name</label>
+    <input id="myInfoName" type="text" maxlength="40" minlength="2" autocomplete="name" required>
+    <p id="myInfoError" class="auth-error" role="alert"></p>
+    <div class="modal-actions profile-actions">
+      <button type="button" class="button button-light" id="signOutFromProfile">Sign out</button>
+      <button type="submit" class="button button-dark" id="saveMyInfo">Save changes</button>
+    </div>
   </form>
 </dialog>
 <dialog id="notificationDialog" class="modal notification-dialog">
