@@ -353,3 +353,10 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
  .nav-submenu{display:contents}
  .nav-submenu .nav-link{height:34px;white-space:nowrap;padding:0 9px;font-size:11px}
 }
+
+.auth-card{width:min(390px,100%);gap:11px}
+.auth-mode-switch{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;background:var(--surface-2);border-radius:9px;margin:2px 0 8px}
+.auth-mode-switch button{border:0;background:transparent;color:var(--muted);padding:9px 10px;border-radius:6px;font:inherit;font-size:12px;font-weight:600;cursor:pointer}
+.auth-mode-switch button.active{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.auth-card [hidden]{display:none!important}
+.auth-card input{box-sizing:border-box}
