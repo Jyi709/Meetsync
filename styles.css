@@ -366,3 +366,19 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .my-info-password-section .modal-intro{margin:0 0 2px}
 .my-info-password-section .button{align-self:flex-start}
 .my-info-password-section input{box-sizing:border-box}
+
+
+/* Compact account dropdown anchored to the top-right avatar */
+.profile-menu-wrap{position:relative;display:flex;align-items:center}
+.profile-menu[hidden]{display:none!important}
+.profile-menu{position:absolute;z-index:50;top:calc(100% + 10px);right:0;width:224px;padding:7px;background:var(--surface);border:1px solid var(--line);border-radius:11px;box-shadow:0 14px 36px rgba(27,30,38,.14);color:var(--ink)}
+.profile-menu-heading{display:grid;gap:3px;padding:10px 11px 12px}
+.profile-menu-heading strong{font-size:13px;font-weight:650;letter-spacing:-.1px}
+.profile-menu-heading span{font-size:10px;color:var(--muted)}
+.profile-menu-item{width:100%;display:flex;align-items:center;gap:10px;padding:10px 11px;border:0;border-radius:7px;background:transparent;color:var(--ink);font:inherit;font-size:12px;text-align:left;cursor:pointer}
+.profile-menu-item:hover{background:var(--surface-2)}
+.profile-menu-icon{width:17px;display:inline-grid;place-items:center;color:var(--muted);font-size:15px}
+.profile-menu-divider{height:1px;background:var(--line);margin:5px 3px}
+.profile-menu-logout{color:#b65f50}
+.profile-menu-logout .profile-menu-icon{color:#b65f50}
+#topAvatar[aria-expanded="true"]{outline:2px solid rgba(94,106,210,.22);outline-offset:2px}
