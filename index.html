@@ -213,25 +213,30 @@
   <form id="myInfoForm">
     <button type="button" class="modal-close" data-close="myInfoDialog" aria-label="Close My Info">×</button>
     <p class="eyebrow">PROFILE SETTINGS</p><h2>My Info</h2>
-    <p class="modal-intro">Your display name appears in your workspace. Your login name stays the same.</p>
+    <p class="modal-intro">Update the display name shown in your workspace.</p>
     <label class="field-label" for="myInfoName">Display name</label>
     <input id="myInfoName" type="text" maxlength="40" minlength="2" autocomplete="name" required>
     <p id="myInfoError" class="auth-error" role="alert"></p>
-    <div class="my-info-password-section" id="myInfoPasswordSection">
-      <h3>Change password</h3>
-      <p class="modal-intro">Confirm your current password before setting a new one.</p>
-      <label class="field-label" for="myInfoCurrentPassword">Current password</label>
-      <input id="myInfoCurrentPassword" type="password" autocomplete="current-password" placeholder="Enter current password">
-      <label class="field-label" for="myInfoNewPassword">New password</label>
-      <input id="myInfoNewPassword" type="password" minlength="8" maxlength="72" autocomplete="new-password" placeholder="At least 8 characters">
-      <label class="field-label" for="myInfoConfirmPassword">Confirm new password</label>
-      <input id="myInfoConfirmPassword" type="password" minlength="8" maxlength="72" autocomplete="new-password" placeholder="Re-enter new password">
-      <p id="myInfoPasswordError" class="auth-error" role="alert"></p>
-      <button type="button" class="button button-light" id="changeMyPassword">Update password</button>
-    </div>
     <div class="modal-actions profile-actions">
-      
       <button type="submit" class="button button-dark" id="saveMyInfo">Save changes</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="changePasswordDialog" class="modal my-info-dialog">
+  <form id="changePasswordForm">
+    <button type="button" class="modal-close" data-close="changePasswordDialog" aria-label="Close Change Password">×</button>
+    <p class="eyebrow">ACCOUNT SECURITY</p><h2>Change Password</h2>
+    <p class="modal-intro">Verify your current password, then enter and confirm your new password.</p>
+    <label class="field-label" for="changeCurrentPassword">Current password</label>
+    <input id="changeCurrentPassword" type="password" autocomplete="current-password" placeholder="Enter current password" required>
+    <label class="field-label" for="changeNewPassword">New password</label>
+    <input id="changeNewPassword" type="password" minlength="8" maxlength="72" autocomplete="new-password" placeholder="At least 8 characters" required>
+    <label class="field-label" for="changeConfirmPassword">Confirm new password</label>
+    <input id="changeConfirmPassword" type="password" minlength="8" maxlength="72" autocomplete="new-password" placeholder="Re-enter new password" required>
+    <p id="changePasswordError" class="auth-error" role="alert"></p>
+    <div class="modal-actions profile-actions">
+      <button type="button" class="button button-light" data-close="changePasswordDialog">Cancel</button>
+      <button type="button" class="button button-dark" id="updatePasswordButton">Update password</button>
     </div>
   </form>
 </dialog>
