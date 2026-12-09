@@ -403,12 +403,48 @@ $("#clearActivityFilter").addEventListener("click",()=>{selectedTaskActivity="Al
 $("#reportButton").addEventListener("click",openIssue);$("#sidebarReport").addEventListener("click",openIssue);
 $("#topNotifications").addEventListener("click",()=>goTo("notifications"));
 $("#markReadButton").addEventListener("click",async()=>{state.notifications.forEach(item=>item.read=true);renderNotifications();renderNavCounts();await persist();toast("Notifications marked as read.");});
-$("#topAvatar").addEventListener("click",()=>{
+function openMyInfo(focusPassword=false){
   $("#myInfoName").value=currentProfile?.display_name||"";
   $("#myInfoError").textContent="";
   $("#myInfoPasswordError").textContent="";
   ["myInfoCurrentPassword","myInfoNewPassword","myInfoConfirmPassword"].forEach(id=>$("#"+id).value="");
+  $("#profileMenu").hidden=true;
+  $("#topAvatar").setAttribute("aria-expanded","false");
   $("#myInfoDialog").showModal();
+  if(focusPassword){
+    requestAnimationFrame(()=>$("#myInfoPasswordSection").scrollIntoView({behavior:"smooth",block:"start"}));
+  }else{
+    $("#myInfoDialog").querySelector("form").scrollTop=0;
+  }
+}
+function closeProfileMenu(){
+  $("#profileMenu").hidden=true;
+  $("#topAvatar").setAttribute("aria-expanded","false");
+}
+$("#topAvatar").addEventListener("click",event=>{
+  event.stopPropagation();
+  const menu=$("#profileMenu");
+  menu.hidden=!menu.hidden;
+  $("#topAvatar").setAttribute("aria-expanded",String(!menu.hidden));
+});
+$("#profileMenuMyInfo").addEventListener("click",()=>openMyInfo(false));
+$("#profileMenuPassword").addEventListener("click",()=>openMyInfo(true));
+async function logOut(){
+  closeProfileMenu();
+  const {error}=await sbClient.auth.signOut();
+  if(error){toast("Unable to log out. Please try again.");return;}
+  currentUser=null;currentProfile=null;location.hash="";
+  $("#myInfoDialog").close();
+  showAuthGate();
+  $("#identityName").value="";$("#identityPassword").value="";$("#inviteCode").value="";
+  $("#identityName").focus();
+}
+$("#profileMenuLogout").addEventListener("click",logOut);
+document.addEventListener("click",event=>{
+  if(!event.target.closest(".profile-menu-wrap"))closeProfileMenu();
+});
+document.addEventListener("keydown",event=>{
+  if(event.key==="Escape")closeProfileMenu();
 });
 $("#myInfoForm").addEventListener("submit",async event=>{
   event.preventDefault();const name=$("#myInfoName").value.trim();
@@ -444,6 +480,6 @@ $("#changeMyPassword").addEventListener("click",async()=>{
   }catch(error){errorBox.textContent=error.message||"Unable to update password.";}
   finally{button.disabled=false;button.textContent="Update password";}
 });
-$("#signOutFromProfile").addEventListener("click",async()=>{await sbClient.auth.signOut();currentUser=null;currentProfile=null;location.hash="";$("#myInfoDialog").close();showAuthGate();$("#identityName").value="";$("#identityPassword").value="";$("#inviteCode").value="";$("#identityName").focus();});
+
 document.querySelectorAll("[data-close]").forEach(button=>button.addEventListener("click",()=>$("#"+button.dataset.close).close()));
 initialize();
