@@ -403,19 +403,25 @@ $("#clearActivityFilter").addEventListener("click",()=>{selectedTaskActivity="Al
 $("#reportButton").addEventListener("click",openIssue);$("#sidebarReport").addEventListener("click",openIssue);
 $("#topNotifications").addEventListener("click",()=>goTo("notifications"));
 $("#markReadButton").addEventListener("click",async()=>{state.notifications.forEach(item=>item.read=true);renderNotifications();renderNavCounts();await persist();toast("Notifications marked as read.");});
-function openMyInfo(focusPassword=false){
-  $("#myInfoName").value=currentProfile?.display_name||"";
-  $("#myInfoError").textContent="";
-  $("#myInfoPasswordError").textContent="";
-  ["myInfoCurrentPassword","myInfoNewPassword","myInfoConfirmPassword"].forEach(id=>$("#"+id).value="");
+function closeProfileMenu(){
   $("#profileMenu").hidden=true;
   $("#topAvatar").setAttribute("aria-expanded","false");
+}
+function prepareProfileDialog(){
+  $("#profileMenu").hidden=true;
+  $("#topAvatar").setAttribute("aria-expanded","false");
+}
+function openMyInfo(){
+  $("#myInfoName").value=currentProfile?.display_name||"";
+  $("#myInfoError").textContent="";
+  prepareProfileDialog();
   $("#myInfoDialog").showModal();
-  if(focusPassword){
-    requestAnimationFrame(()=>$("#myInfoPasswordSection").scrollIntoView({behavior:"smooth",block:"start"}));
-  }else{
-    $("#myInfoDialog").querySelector("form").scrollTop=0;
-  }
+}
+function openChangePassword(){
+  ["changeCurrentPassword","changeNewPassword","changeConfirmPassword"].forEach(id=>$("#"+id).value="");
+  $("#changePasswordError").textContent="";
+  prepareProfileDialog();
+  $("#changePasswordDialog").showModal();
 }
 function closeProfileMenu(){
   $("#profileMenu").hidden=true;
@@ -427,14 +433,14 @@ $("#topAvatar").addEventListener("click",event=>{
   menu.hidden=!menu.hidden;
   $("#topAvatar").setAttribute("aria-expanded",String(!menu.hidden));
 });
-$("#profileMenuMyInfo").addEventListener("click",()=>openMyInfo(false));
-$("#profileMenuPassword").addEventListener("click",()=>openMyInfo(true));
+$("#profileMenuMyInfo").addEventListener("click",openMyInfo);
+$("#profileMenuPassword").addEventListener("click",openChangePassword);
 async function logOut(){
   closeProfileMenu();
   const {error}=await sbClient.auth.signOut();
   if(error){toast("Unable to log out. Please try again.");return;}
   currentUser=null;currentProfile=null;location.hash="";
-  $("#myInfoDialog").close();
+  $("#myInfoDialog").close();$("#changePasswordDialog").close();
   showAuthGate();
   $("#identityName").value="";$("#identityPassword").value="";$("#inviteCode").value="";
   $("#identityName").focus();
@@ -456,12 +462,12 @@ $("#myInfoForm").addEventListener("submit",async event=>{
   }catch(error){$("#myInfoError").textContent=error.code==="23505"?"This name is already in use. Choose another name.":error.message;}
   finally{save.disabled=false;save.textContent="Save changes";}
 });
-$("#changeMyPassword").addEventListener("click",async()=>{
-  const currentPassword=$("#myInfoCurrentPassword").value;
-  const newPassword=$("#myInfoNewPassword").value;
-  const confirmPassword=$("#myInfoConfirmPassword").value;
-  const errorBox=$("#myInfoPasswordError");
-  const button=$("#changeMyPassword");
+$("#updatePasswordButton").addEventListener("click",async()=>{
+  const currentPassword=$("#changeCurrentPassword").value;
+  const newPassword=$("#changeNewPassword").value;
+  const confirmPassword=$("#changeConfirmPassword").value;
+  const errorBox=$("#changePasswordError");
+  const button=$("#updatePasswordButton");
   errorBox.textContent="";
   if(!currentPassword){errorBox.textContent="Enter your current password.";return;}
   if(newPassword.length<8||newPassword.length>72){errorBox.textContent="New password must contain 8–72 characters.";return;}
@@ -474,8 +480,7 @@ $("#changeMyPassword").addEventListener("click",async()=>{
     if(verifyError)throw new Error("Current password is incorrect.");
     const {error:updateError}=await sbClient.auth.updateUser({password:newPassword});
     if(updateError)throw updateError;
-    ["myInfoCurrentPassword","myInfoNewPassword","myInfoConfirmPassword"].forEach(id=>$("#"+id).value="");
-    errorBox.textContent="Password updated successfully.";
+    $("#changePasswordDialog").close();
     toast("Your password has been updated.");
   }catch(error){errorBox.textContent=error.message||"Unable to update password.";}
   finally{button.disabled=false;button.textContent="Update password";}
