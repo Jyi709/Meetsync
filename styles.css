@@ -382,3 +382,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .profile-menu-logout{color:#b65f50}
 .profile-menu-logout .profile-menu-icon{color:#b65f50}
 #topAvatar[aria-expanded="true"]{outline:2px solid rgba(94,106,210,.22);outline-offset:2px}
+
+/* Separate profile and password settings dialogs */
+#changePasswordDialog .modal-intro{margin-bottom:16px}
+#changePasswordDialog input{width:100%;box-sizing:border-box;border:1px solid var(--line-strong);border-radius:7px;padding:11px 12px;font:inherit;font-size:13px;outline:none;background:var(--surface)}
+#changePasswordDialog input:focus{border-color:#aab0ee;box-shadow:0 0 0 3px rgba(94,106,210,.10)}
