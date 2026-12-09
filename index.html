@@ -55,7 +55,25 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>
           <i class="notification-dot" hidden></i>
         </button>
-        <button class="avatar avatar-lilac avatar-small profile-avatar" id="topAvatar" type="button" aria-label="Open My Info" title="My Info">U</button>
+        <div class="profile-menu-wrap">
+          <button class="avatar avatar-lilac avatar-small profile-avatar" id="topAvatar" type="button" aria-label="Open account menu" title="Account settings" aria-haspopup="menu" aria-expanded="false">U</button>
+          <div class="profile-menu" id="profileMenu" role="menu" aria-labelledby="topAvatar" hidden>
+            <div class="profile-menu-heading">
+              <strong>User Profile</strong>
+              <span>Account settings</span>
+            </div>
+            <button type="button" class="profile-menu-item" id="profileMenuMyInfo" role="menuitem">
+              <span class="profile-menu-icon" aria-hidden="true">♙</span><span>My Info</span>
+            </button>
+            <button type="button" class="profile-menu-item" id="profileMenuPassword" role="menuitem">
+              <span class="profile-menu-icon" aria-hidden="true">⌑</span><span>Change Password</span>
+            </button>
+            <div class="profile-menu-divider"></div>
+            <button type="button" class="profile-menu-item profile-menu-logout" id="profileMenuLogout" role="menuitem">
+              <span class="profile-menu-icon" aria-hidden="true">↪</span><span>Log Out</span>
+            </button>
+          </div>
+        </div>
       </div>
     </header>
 
@@ -199,7 +217,7 @@
     <label class="field-label" for="myInfoName">Display name</label>
     <input id="myInfoName" type="text" maxlength="40" minlength="2" autocomplete="name" required>
     <p id="myInfoError" class="auth-error" role="alert"></p>
-    <div class="my-info-password-section">
+    <div class="my-info-password-section" id="myInfoPasswordSection">
       <h3>Change password</h3>
       <p class="modal-intro">Confirm your current password before setting a new one.</p>
       <label class="field-label" for="myInfoCurrentPassword">Current password</label>
@@ -212,7 +230,7 @@
       <button type="button" class="button button-light" id="changeMyPassword">Update password</button>
     </div>
     <div class="modal-actions profile-actions">
-      <button type="button" class="button button-light" id="signOutFromProfile">Sign out</button>
+      
       <button type="submit" class="button button-dark" id="saveMyInfo">Save changes</button>
     </div>
   </form>
