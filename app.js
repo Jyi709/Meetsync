@@ -180,7 +180,11 @@ $("#identityForm").addEventListener("submit",async event=>{
       const result=await response.json();
       if(!response.ok)throw new Error(result.error||"Unable to create account.");
       if(sessionData.session)await sbClient.auth.signOut({scope:"local"});
-      authResult=await sbClient.auth.signInWithPassword({email:result.email,password});
+      setAuthMode("login");
+      $("#identityPassword").value="";
+      $("#inviteCode").value="";
+      $("#authError").textContent="Account created successfully. Please log in with your name and password.";
+      return;
     }else{
       const email=await usernameEmail(name);
       authResult=await sbClient.auth.signInWithPassword({email,password});
